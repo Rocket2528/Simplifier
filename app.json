@@ -1,0 +1,41 @@
+{
+  "expo": {
+    "name": "Simplifier",
+    "slug": "simplifier",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "automatic",
+    "splash": {
+      "image": "./assets/splash.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#ffffff"
+    },
+    "updates": {
+      "fallbackToCacheTimeout": 0,
+      "url": "https://exp.host/@kavirocks-team/simplifier"
+    },
+    "assetBundlePatterns": ["**/*"],
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.kavirocks.simplifier"
+    },
+    "android": {
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#FFFFFF"
+      },
+      "package": "com.kavirocks.simplifier"
+    },
+   "web": {
+  "favicon": "./assets/favicon.png",
+  "bundler": "metro"
+}
+    },
+    "extra": {
+      "supabaseUrl": "https://junbxvkrmcjuojzzlwwl.supabase.co",
+      "supabaseAnonKey": "sb_publishable_l65AjAJCw99C-nS-Cnyimg_wQphcQqh"
+    },
+    "plugins": []
+  }
+

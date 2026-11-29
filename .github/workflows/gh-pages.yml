@@ -2,8 +2,8 @@ name: Deploy to GitHub Pages
 
 on:
   push:
-    branches: [ main ]          # adjust if your default branch uses another name
-  workflow_dispatch:            # lets you run it manually from the UI
+    branches: [ main ]
+  workflow_dispatch:
 
 jobs:
   build-and-deploy:
@@ -12,41 +12,19 @@ jobs:
       contents: read
       pages: write
       id-token: write
-
     steps:
-      # ------------------------------------------------------------------
-      # 1️⃣ Checkout the repository
-      # ------------------------------------------------------------------
       - uses: actions/checkout@v4
-
-      # ------------------------------------------------------------------
-      # 2️⃣ Set up Node (any recent LTS works)
-      # ------------------------------------------------------------------
       - name: Set up Node
         uses: actions/setup-node@v4
         with:
-          node-version: '20'      # GitHub now runs Node 24, but 20 still works
-
-      # ------------------------------------------------------------------
-      # 3️⃣ Install dependencies – note the working‑directory
-      # ------------------------------------------------------------------
+          node-version: '20'
       - name: Install dependencies
-        run: npm install
-        working-directory: ./Simplifier   # <‑‑ folder that contains package.json
-
-      # ------------------------------------------------------------------
-      # 4️⃣ Build the Vite site – also runs in the same folder
-      # ------------------------------------------------------------------
+        run: npm ci
       - name: Build site
         run: npm run build
-        working-directory: ./Simplifier
-
-      # ------------------------------------------------------------------
-      # 5️⃣ Deploy to GitHub Pages
-      # ------------------------------------------------------------------
       - name: Deploy to GitHub Pages
         uses: peaceiris/actions-gh-pages@v3
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
-          publish_dir: ./Simplifier/dist   # folder that contains the built files
-          force_orphan: true               # creates/overwrites the gh‑pages branch
+          publish_dir: ./dist
+          force_orphan: true
