@@ -34,7 +34,7 @@ export const LoginScreen: React.FC = () => {
     if (error) {
       setLocalError(error.message);
     } else {
-      navigate('/');
+      navigate('/workspace');
     }
   };
 

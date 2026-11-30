@@ -53,7 +53,7 @@ export const SignupScreen: React.FC = () => {
     } else if (confirmRequired) {
       setNeedsConfirmation(true);
     } else {
-      navigate('/');
+      navigate('/workspace');
     }
   };
 
