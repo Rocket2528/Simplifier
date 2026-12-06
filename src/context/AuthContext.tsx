@@ -33,6 +33,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   // Initialize Auth state
   useEffect(() => {
     let mounted = true;
+    let subscription: { unsubscribe: () => void } | null = null;
 
     async function initAuth() {
       setIsLoading(true);
@@ -61,10 +62,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
               setUser(currentSession?.user ?? null);
             }
           });
-
-          return () => {
-            authListener.subscription.unsubscribe();
-          };
+          subscription = authListener.subscription;
         } catch (err: unknown) {
           console.warn('Live auth initialization error, falling back to mock:', err);
           if (mounted) {
@@ -89,6 +87,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
     return () => {
       mounted = false;
+      subscription?.unsubscribe();
     };
   }, []);
 
@@ -170,7 +169,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       const { error } = await supabase.auth.signInWithOAuth({
         provider: 'google',
         options: {
-          redirectTo: window.location.origin,
+          redirectTo: new URL(import.meta.env.BASE_URL, window.location.origin).toString(),
         },
       });
       return { error: error ?? null };
@@ -185,7 +184,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const resetPasswordForEmail = async (email: string): Promise<{ error: Error | null }> => {
     if (isLiveSupabaseConfigured && supabase) {
       const { error } = await supabase.auth.resetPasswordForEmail(email, {
-        redirectTo: `${window.location.origin}/reset-password`,
+        redirectTo: new URL(
+          'reset-password',
+          new URL(import.meta.env.BASE_URL, window.location.origin)
+        ).toString(),
       });
       return { error: error ?? null };
     } else {

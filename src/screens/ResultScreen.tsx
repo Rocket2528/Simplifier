@@ -138,7 +138,7 @@ export const ResultScreen: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-slate-100 flex justify-center py-6 px-4">
-      <div className="w-full max-w-[480px] bg-white rounded-3xl shadow-xl overflow-hidden border border-slate-200 flex flex-col min-h-[850px] relative pb-8">
+      <div className="w-full bg-white rounded-3xl shadow-xl overflow-hidden border border-slate-200 flex flex-col min-h-screen relative pb-8">
         <Header
           showBack
           onBack={() => navigate('/')}

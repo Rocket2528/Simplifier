@@ -14,7 +14,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
   sessionCount = 0,
 }) => {
   return (
-    <nav className="fixed bottom-0 left-0 right-0 z-20 max-w-[480px] mx-auto bg-white/95 backdrop-blur-md border-t border-slate-200/80 px-6 py-2">
+    <nav className="fixed bottom-0 left-0 right-0 z-20 w-full bg-white/95 backdrop-blur-md border-t border-slate-200/80 px-6 py-2">
       <div className="flex items-center justify-around">
         <button
           type="button"

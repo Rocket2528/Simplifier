@@ -67,7 +67,7 @@ export const SignupScreen: React.FC = () => {
   if (needsConfirmation) {
     return (
       <div className="min-h-screen bg-slate-100 flex justify-center py-6 px-4">
-        <div className="w-full max-w-[480px] bg-white rounded-3xl shadow-xl overflow-hidden border border-slate-200 flex flex-col min-h-[850px] relative p-8 items-center justify-center text-center">
+        <div className="w-full bg-white rounded-3xl shadow-xl overflow-hidden border border-slate-200 flex flex-col min-h-screen relative p-8 items-center justify-center text-center">
           <div className="w-16 h-16 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center mb-6">
             <CheckCircle2 size={36} />
           </div>
@@ -85,7 +85,7 @@ export const SignupScreen: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-slate-100 flex justify-center py-6 px-4">
-      <div className="w-full max-w-[480px] bg-white rounded-3xl shadow-xl overflow-hidden border border-slate-200 flex flex-col min-h-[850px] relative">
+      <div className="w-full bg-white rounded-3xl shadow-xl overflow-hidden border border-slate-200 flex flex-col min-h-screen relative">
         <Header brand showBack onBack={() => navigate('/')} />
 
         <div className="p-6 flex-1 flex flex-col justify-between">
