@@ -1,4 +1,5 @@
 import { createClient, SupabaseClient, User, Session } from '@supabase/supabase-js';
+import { normalizeEmail } from './validation';
 
 const supabaseUrl = import.meta.env.VITE_SUPABASE_URL || '';
 const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY || '';
@@ -13,6 +14,17 @@ export const isLiveSupabaseConfigured = Boolean(
 // Fallback mock storage keys
 const MOCK_STORAGE_USER_KEY = 'simplifier_mock_auth_user';
 const MOCK_STORAGE_SESSION_KEY = 'simplifier_mock_session';
+const MOCK_REGISTERED_USERS_KEY = 'simplifier_mock_registered_users';
+
+interface MockRegisteredRecord {
+  id: string;
+  email: string;
+  fullName: string;
+  password: string;
+  createdAt: string;
+}
+
+const inMemoryRegisteredUsers = new Map<string, MockRegisteredRecord>();
 
 export interface AuthState {
   user: User | MockUser | null;
@@ -98,13 +110,39 @@ export class MockAuthService {
     return { user, session };
   }
 
-  static signInWithPassword(email: string): { user: MockUser; session: MockSession } {
+  private static getRegisteredUsers(): Record<string, MockRegisteredRecord> {
+    try {
+      const raw = localStorage.getItem(MOCK_REGISTERED_USERS_KEY);
+      if (raw) {
+        return JSON.parse(raw) as Record<string, MockRegisteredRecord>;
+      }
+    } catch {
+      // fall through to in-memory map
+    }
+    const obj: Record<string, MockRegisteredRecord> = {};
+    inMemoryRegisteredUsers.forEach((v, k) => {
+      obj[k] = v;
+    });
+    return obj;
+  }
+
+  private static saveRegisteredUsers(users: Record<string, MockRegisteredRecord>) {
+    inMemoryRegisteredUsers.clear();
+    Object.entries(users).forEach(([k, v]) => inMemoryRegisteredUsers.set(k, v));
+    try {
+      localStorage.setItem(MOCK_REGISTERED_USERS_KEY, JSON.stringify(users));
+    } catch {
+      // ignore storage quota / private mode errors
+    }
+  }
+
+  private static buildAuthSession(record: MockRegisteredRecord): { user: MockUser; session: MockSession } {
     const user: MockUser = {
-      id: 'user-' + crypto.randomUUID().slice(0, 8),
-      email,
+      id: record.id,
+      email: record.email,
       is_anonymous: false,
-      user_metadata: { full_name: email.split('@')[0] },
-      created_at: new Date().toISOString(),
+      user_metadata: { full_name: record.fullName },
+      created_at: record.createdAt,
     };
     this.setStoredUser(user);
     const session: MockSession = {
@@ -115,21 +153,82 @@ export class MockAuthService {
     return { user, session };
   }
 
-  static signUp(email: string, fullName: string): { user: MockUser; session: MockSession } {
-    const user: MockUser = {
+  static checkEmailExists(email: string): boolean {
+    const normalized = normalizeEmail(email);
+    const users = this.getRegisteredUsers();
+    return Boolean(users[normalized]);
+  }
+
+  static signInWithPassword(
+    email: string,
+    password: string
+  ): { user?: MockUser; session?: MockSession; error: Error | null; accountNotFound?: boolean } {
+    const normalized = normalizeEmail(email);
+    const users = this.getRegisteredUsers();
+    const existing = users[normalized];
+
+    if (!existing) {
+      return {
+        error: new Error('No account found with this email. Please create an account.'),
+        accountNotFound: true,
+      };
+    }
+
+    if (existing.password !== password) {
+      return {
+        error: new Error('Invalid email or password.'),
+      };
+    }
+
+    const { user, session } = this.buildAuthSession(existing);
+    return { user, session, error: null };
+  }
+
+  static signUp(
+    email: string,
+    password: string,
+    fullName: string
+  ): { user?: MockUser; session?: MockSession; error: Error | null; alreadyExists?: boolean } {
+    const normalized = normalizeEmail(email);
+    const users = this.getRegisteredUsers();
+
+    if (users[normalized]) {
+      return {
+        error: new Error('This account already exists. Please log in.'),
+        alreadyExists: true,
+      };
+    }
+
+    const record: MockRegisteredRecord = {
       id: 'user-' + crypto.randomUUID().slice(0, 8),
-      email,
-      is_anonymous: false,
-      user_metadata: { full_name: fullName },
-      created_at: new Date().toISOString(),
+      email: normalized,
+      fullName: fullName.trim() || normalized.split('@')[0],
+      password,
+      createdAt: new Date().toISOString(),
     };
-    this.setStoredUser(user);
-    const session: MockSession = {
-      access_token: 'mock-jwt-token-' + user.id,
-      user,
-      expires_at: Date.now() + 3600 * 1000,
-    };
-    return { user, session };
+    users[normalized] = record;
+    this.saveRegisteredUsers(users);
+
+    const { user, session } = this.buildAuthSession(record);
+    return { user, session, error: null };
+  }
+
+  static signInWithOAuthMock(email: string, fullName: string): { user: MockUser; session: MockSession } {
+    const normalized = normalizeEmail(email);
+    const users = this.getRegisteredUsers();
+    let record = users[normalized];
+    if (!record) {
+      record = {
+        id: 'user-' + crypto.randomUUID().slice(0, 8),
+        email: normalized,
+        fullName,
+        password: crypto.randomUUID(),
+        createdAt: new Date().toISOString(),
+      };
+      users[normalized] = record;
+      this.saveRegisteredUsers(users);
+    }
+    return this.buildAuthSession(record);
   }
 
   static signOut() {

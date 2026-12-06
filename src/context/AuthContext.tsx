@@ -7,6 +7,7 @@ import {
   MockSession,
 } from '../lib/supabase';
 import { User, Session } from '@supabase/supabase-js';
+import { isValidEmail, normalizeEmail } from '../lib/validation';
 
 export interface AuthContextType {
   user: User | MockUser | null;
@@ -14,12 +15,21 @@ export interface AuthContextType {
   isAnonymous: boolean;
   isLoading: boolean;
   authError: string | null;
-  signInWithPassword: (email: string, password: string) => Promise<{ error: Error | null }>;
-  signUp: (email: string, password: string, fullName: string) => Promise<{ error: Error | null; needsConfirmation?: boolean }>;
+  checkEmailExists: (email: string) => Promise<{ exists: boolean | null; error: Error | null }>;
+  signInWithPassword: (
+    email: string,
+    password: string
+  ) => Promise<{ error: Error | null; accountNotFound?: boolean }>;
+  signUp: (
+    email: string,
+    password: string,
+    fullName: string
+  ) => Promise<{ error: Error | null; needsConfirmation?: boolean; alreadyExists?: boolean }>;
   signInWithGoogle: () => Promise<{ error: Error | null }>;
   resetPasswordForEmail: (email: string) => Promise<{ error: Error | null }>;
   signOut: () => Promise<void>;
   ensureAnonymousSession: () => Promise<void>;
+  clearAuthError: () => void;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -106,22 +116,101 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   };
 
-  const signInWithPassword = async (email: string, password: string): Promise<{ error: Error | null }> => {
+  const clearAuthError = () => setAuthError(null);
+
+  const checkEmailExists = async (
+    email: string
+  ): Promise<{ exists: boolean | null; error: Error | null }> => {
     setAuthError(null);
+    const normalized = normalizeEmail(email);
+
+    if (!isValidEmail(normalized)) {
+      const err = new Error('Please enter a valid email address.');
+      return { exists: null, error: err };
+    }
+
     if (isLiveSupabaseConfigured && supabase) {
-      const { data, error } = await supabase.auth.signInWithPassword({ email, password });
-      if (error) {
-        setAuthError(error.message);
-        return { error };
+      try {
+        const { data, error } = await supabase.functions.invoke('check-email', {
+          body: { email: normalized },
+        });
+
+        if (error) {
+          const message =
+            (data && typeof data.message === 'string' && data.message) ||
+            error.message ||
+            'Unable to verify email right now. Please try again.';
+          return { exists: null, error: new Error(message) };
+        }
+
+        if (typeof data?.exists !== 'boolean') {
+          return {
+            exists: null,
+            error: new Error('Unexpected response from email verification service.'),
+          };
+        }
+
+        return { exists: data.exists, error: null };
+      } catch (err: unknown) {
+        return {
+          exists: null,
+          error: new Error(
+            err instanceof Error
+              ? err.message
+              : 'Network error while verifying email. Please try again.'
+          ),
+        };
       }
-      setSession(data.session);
-      setUser(data.user);
-      return { error: null };
+    }
+
+    // Zero-config mock/sandbox directory check
+    return { exists: MockAuthService.checkEmailExists(normalized), error: null };
+  };
+
+  const signInWithPassword = async (
+    email: string,
+    password: string
+  ): Promise<{ error: Error | null; accountNotFound?: boolean }> => {
+    setAuthError(null);
+    const normalized = normalizeEmail(email);
+
+    if (!isValidEmail(normalized)) {
+      const err = new Error('Please enter a valid email address.');
+      setAuthError(err.message);
+      return { error: err };
+    }
+
+    if (isLiveSupabaseConfigured && supabase) {
+      try {
+        const { data, error } = await supabase.auth.signInWithPassword({
+          email: normalized,
+          password,
+        });
+        if (error) {
+          setAuthError(error.message);
+          return { error };
+        }
+        setSession(data.session);
+        setUser(data.user);
+        return { error: null };
+      } catch (err: unknown) {
+        const netErr = new Error(
+          err instanceof Error
+            ? err.message
+            : 'Network error during sign in. Please try again.'
+        );
+        setAuthError(netErr.message);
+        return { error: netErr };
+      }
     } else {
-      // Mock sign in
-      const { user: mockUser, session: mockSession } = MockAuthService.signInWithPassword(email);
-      setUser(mockUser);
-      setSession(mockSession);
+      const res = MockAuthService.signInWithPassword(normalized, password);
+      if (res.error || !res.user || !res.session) {
+        const err = res.error ?? new Error('Unable to sign in.');
+        setAuthError(err.message);
+        return { error: err, accountNotFound: res.accountNotFound };
+      }
+      setUser(res.user);
+      setSession(res.session);
       return { error: null };
     }
   };
@@ -130,41 +219,94 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     email: string,
     password: string,
     fullName: string
-  ): Promise<{ error: Error | null; needsConfirmation?: boolean }> => {
+  ): Promise<{ error: Error | null; needsConfirmation?: boolean; alreadyExists?: boolean }> => {
     setAuthError(null);
-    if (isLiveSupabaseConfigured && supabase) {
-      const { data, error } = await supabase.auth.signUp({
-        email,
-        password,
-        options: {
-          data: {
-            full_name: fullName,
-          },
-        },
-      });
+    const normalized = normalizeEmail(email);
 
-      if (error) {
-        setAuthError(error.message);
-        return { error };
+    if (!isValidEmail(normalized)) {
+      const err = new Error('Please enter a valid email address.');
+      setAuthError(err.message);
+      return { error: err };
+    }
+
+    if (isLiveSupabaseConfigured && supabase) {
+      // Server-side existence check prevents silent duplicate signups when confirmation is enabled
+      const { exists, error: checkError } = await checkEmailExists(normalized);
+      if (checkError) {
+        setAuthError(checkError.message);
+        return { error: checkError };
+      }
+      if (exists) {
+        const dupErr = new Error('This account already exists. Please log in.');
+        setAuthError(dupErr.message);
+        return { error: dupErr, alreadyExists: true };
       }
 
-      if (data.session) {
-        setSession(data.session);
-        setUser(data.user);
-        return { error: null, needsConfirmation: false };
-      } else {
-        return { error: null, needsConfirmation: true };
+      try {
+        const { data, error } = await supabase.auth.signUp({
+          email: normalized,
+          password,
+          options: {
+            data: {
+              full_name: fullName.trim(),
+            },
+          },
+        });
+
+        if (error) {
+          const msgLower = error.message.toLowerCase();
+          const code = (error as { code?: string }).code;
+          if (
+            code === 'user_already_exists' ||
+            msgLower.includes('already registered') ||
+            msgLower.includes('already exists')
+          ) {
+            const dupErr = new Error('This account already exists. Please log in.');
+            setAuthError(dupErr.message);
+            return { error: dupErr, alreadyExists: true };
+          }
+          setAuthError(error.message);
+          return { error };
+        }
+
+        // Supabase returns an empty identities array if email enumeration protection hides an existing user
+        if (data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) {
+          const dupErr = new Error('This account already exists. Please log in.');
+          setAuthError(dupErr.message);
+          return { error: dupErr, alreadyExists: true };
+        }
+
+        if (data.session) {
+          setSession(data.session);
+          setUser(data.user);
+          return { error: null, needsConfirmation: false };
+        } else {
+          return { error: null, needsConfirmation: true };
+        }
+      } catch (err: unknown) {
+        const netErr = new Error(
+          err instanceof Error
+            ? err.message
+            : 'Network error during registration. Please try again.'
+        );
+        setAuthError(netErr.message);
+        return { error: netErr };
       }
     } else {
-      // Mock sign up
-      const { user: mockUser, session: mockSession } = MockAuthService.signUp(email, fullName);
-      setUser(mockUser);
-      setSession(mockSession);
+      const res = MockAuthService.signUp(normalized, password, fullName);
+      if (res.error || !res.user || !res.session) {
+        const err = res.error ?? new Error('Unable to create account.');
+        setAuthError(err.message);
+        return { error: err, alreadyExists: res.alreadyExists };
+      }
+      setUser(res.user);
+      setSession(res.session);
       return { error: null, needsConfirmation: false };
     }
   };
 
   const signInWithGoogle = async (): Promise<{ error: Error | null }> => {
+    setAuthError(null);
     if (isLiveSupabaseConfigured && supabase) {
       const { error } = await supabase.auth.signInWithOAuth({
         provider: 'google',
@@ -172,9 +314,13 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           redirectTo: new URL(import.meta.env.BASE_URL, window.location.origin).toString(),
         },
       });
+      if (error) setAuthError(error.message);
       return { error: error ?? null };
     } else {
-      const { user: mockUser, session: mockSession } = MockAuthService.signInWithPassword('google.user@example.com');
+      const { user: mockUser, session: mockSession } = MockAuthService.signInWithOAuthMock(
+        'google.user@example.com',
+        'Google User'
+      );
       setUser(mockUser);
       setSession(mockSession);
       return { error: null };
@@ -223,12 +369,14 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         isAnonymous,
         isLoading,
         authError,
+        checkEmailExists,
         signInWithPassword,
         signUp,
         signInWithGoogle,
         resetPasswordForEmail,
         signOut,
         ensureAnonymousSession,
+        clearAuthError,
       }}
     >
       {children}

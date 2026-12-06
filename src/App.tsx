@@ -4,6 +4,7 @@ import { SimplifierProvider } from './context/SimplifierContext';
 import { WorkspaceScreen } from './screens/WorkspaceScreen';
 import { ReviewScreen } from './screens/ReviewScreen';
 import { ResultScreen } from './screens/ResultScreen';
+import { EmailCheckScreen } from './screens/EmailCheckScreen';
 import { LoginScreen } from './screens/LoginScreen';
 import { SignupScreen } from './screens/SignupScreen';
 import { PrivacyScreen } from './screens/PrivacyScreen';
@@ -16,8 +17,8 @@ export function App() {
       <AuthProvider>
         <SimplifierProvider>
           <Routes>
-            {/* Default landing page */}
-            <Route path="/" element={<LoginScreen />} />
+            {/* Email-first authentication landing step */}
+            <Route path="/" element={<EmailCheckScreen />} />
             <Route path="/login" element={<LoginScreen />} />
             <Route path="/signup" element={<SignupScreen />} />
             {/* Protected workspace */}

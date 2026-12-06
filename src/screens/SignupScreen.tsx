@@ -1,23 +1,43 @@
-import React, { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import React, { useEffect, useState } from 'react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Input } from '../components/common/Input';
 import { Button } from '../components/common/Button';
 import { Header } from '../components/common/Header';
+import { SocialAuthButtons } from '../components/auth/SocialAuthButtons';
 import { useAuth } from '../context/AuthContext';
-import { CONFIG } from '../lib/constants';
-import { CheckCircle2 } from 'lucide-react';
+import { isValidEmail, normalizeEmail } from '../lib/validation';
+import { CheckCircle2, UserPlus } from 'lucide-react';
+
+interface SignupLocationState {
+  email?: string;
+  fromEmailCheck?: boolean;
+}
 
 export const SignupScreen: React.FC = () => {
   const navigate = useNavigate();
-  const { signUp, signInWithGoogle, authError } = useAuth();
+  const location = useLocation();
+  const { signUp, authError, clearAuthError } = useAuth();
 
+  const routeState = (location.state as SignupLocationState | null) || null;
   const [fullName, setFullName] = useState('');
-  const [email, setEmail] = useState('');
+  const [email, setEmail] = useState(routeState?.email || '');
+  const [fromEmailCheck, setFromEmailCheck] = useState(Boolean(routeState?.fromEmailCheck));
   const [password, setPassword] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [localError, setLocalError] = useState<string | null>(null);
+  const [alreadyExistsError, setAlreadyExistsError] = useState(false);
   const [needsConfirmation, setNeedsConfirmation] = useState(false);
-  const [appleTooltip, setAppleTooltip] = useState(false);
+
+  useEffect(() => {
+    if (routeState?.email) {
+      setEmail(routeState.email);
+      setFromEmailCheck(Boolean(routeState.fromEmailCheck));
+    }
+    clearAuthError();
+    setLocalError(null);
+    setAlreadyExistsError(false);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [routeState?.email, routeState?.fromEmailCheck]);
 
   // Compute password strength
   const getPasswordStrength = (pwd: string) => {
@@ -38,6 +58,19 @@ export const SignupScreen: React.FC = () => {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setLocalError(null);
+    setAlreadyExistsError(false);
+    clearAuthError();
+
+    if (!fullName.trim()) {
+      setLocalError('Please enter your full name.');
+      return;
+    }
+
+    const normalized = normalizeEmail(email);
+    if (!isValidEmail(normalized)) {
+      setLocalError('Please enter a valid email address.');
+      return;
+    }
 
     if (password.length < 8) {
       setLocalError('Password must be at least 8 characters long.');
@@ -45,11 +78,18 @@ export const SignupScreen: React.FC = () => {
     }
 
     setIsSubmitting(true);
-    const { error, needsConfirmation: confirmRequired } = await signUp(email, password, fullName);
+    const {
+      error,
+      needsConfirmation: confirmRequired,
+      alreadyExists,
+    } = await signUp(normalized, password, fullName);
     setIsSubmitting(false);
 
     if (error) {
       setLocalError(error.message);
+      if (alreadyExists) {
+        setAlreadyExistsError(true);
+      }
     } else if (confirmRequired) {
       setNeedsConfirmation(true);
     } else {
@@ -57,12 +97,7 @@ export const SignupScreen: React.FC = () => {
     }
   };
 
-  const handleAppleClick = () => {
-    if (!CONFIG.APPLE_SIGNIN_ENABLED) {
-      setAppleTooltip(true);
-      setTimeout(() => setAppleTooltip(false), 3000);
-    }
-  };
+  const normalizedForLink = normalizeEmail(email);
 
   if (needsConfirmation) {
     return (
@@ -75,9 +110,15 @@ export const SignupScreen: React.FC = () => {
           <p className="text-sm text-slate-600 leading-relaxed mb-8 max-w-xs">
             We sent a confirmation link to <span className="font-semibold text-slate-800">{email}</span>. Click the link to complete your account setup.
           </p>
-          <Button fullWidth size="lg" onClick={() => navigate('/login')}>
-            Return to Sign In
-          </Button>
+          <div className="w-full max-w-xs">
+            <Button
+              fullWidth
+              size="lg"
+              onClick={() => navigate('/login', { state: { email: normalizedForLink, fromEmailCheck: true } })}
+            >
+              Return to Sign In
+            </Button>
+          </div>
         </div>
       </div>
     );
@@ -86,9 +127,9 @@ export const SignupScreen: React.FC = () => {
   return (
     <div className="min-h-screen bg-slate-100 flex justify-center py-6 px-4">
       <div className="w-full bg-white rounded-3xl shadow-xl overflow-hidden border border-slate-200 flex flex-col min-h-screen relative">
-        <Header brand showBack onBack={() => navigate('/')} />
+        <Header brand showBack onBack={() => navigate('/', { state: { email: normalizedForLink } })} />
 
-        <div className="p-6 flex-1 flex flex-col justify-between">
+        <div className="p-6 flex-1 flex flex-col justify-between max-w-md w-full mx-auto">
           <div>
             <div className="mb-2">
               <span className="text-xs font-bold tracking-widest text-primary-600 uppercase">
@@ -103,23 +144,64 @@ export const SignupScreen: React.FC = () => {
               Start simplifying complex documents, legal terms, and technical notes with clarity.
             </p>
 
-            {(localError || authError) && (
+            {fromEmailCheck && email && (
               <div
-                role="alert"
-                className="mb-5 p-3 rounded-xl bg-red-50 border border-red-200 text-xs text-red-700"
+                role="status"
+                className="mb-5 p-3 rounded-xl bg-primary-50 border border-primary-100 text-xs text-primary-900 flex items-center justify-between gap-2"
               >
-                {localError || authError}
+                <div className="flex items-center gap-2 min-w-0">
+                  <UserPlus size={15} className="text-primary-600 flex-shrink-0" />
+                  <span className="truncate">
+                    New account for <strong>{email}</strong>
+                  </span>
+                </div>
+                <Link
+                  to="/"
+                  state={{ email: normalizedForLink }}
+                  className="font-semibold text-primary-600 hover:text-primary-700 whitespace-nowrap"
+                >
+                  Change
+                </Link>
               </div>
             )}
 
-            <form onSubmit={handleSubmit} className="space-y-4">
+            {(localError || authError) && (
+              <div
+                role="alert"
+                className="mb-5 p-3 rounded-xl bg-red-50 border border-red-200 text-xs text-red-700 space-y-1.5"
+              >
+                <p>{localError || authError}</p>
+                {alreadyExistsError && (
+                  <p>
+                    <Link
+                      to="/login"
+                      state={
+                        normalizedForLink
+                          ? { email: normalizedForLink, fromEmailCheck: true }
+                          : undefined
+                      }
+                      className="font-semibold text-red-800 underline hover:text-red-900"
+                    >
+                      Go to Login →
+                    </Link>
+                  </p>
+                )}
+              </div>
+            )}
+
+            <form onSubmit={handleSubmit} className="space-y-4" noValidate>
               <Input
                 label="Full Name"
                 placeholder="Jane Doe"
                 type="text"
                 value={fullName}
-                onChange={(e) => setFullName(e.target.value)}
+                onChange={(e) => {
+                  setFullName(e.target.value);
+                  if (localError) setLocalError(null);
+                }}
                 autoComplete="name"
+                autoFocus={fromEmailCheck}
+                disabled={isSubmitting}
                 required
               />
 
@@ -128,8 +210,14 @@ export const SignupScreen: React.FC = () => {
                 placeholder="jane@example.com"
                 type="email"
                 value={email}
-                onChange={(e) => setEmail(e.target.value)}
+                onChange={(e) => {
+                  setEmail(e.target.value);
+                  setFromEmailCheck(false);
+                  setAlreadyExistsError(false);
+                  if (localError) setLocalError(null);
+                }}
                 autoComplete="email"
+                disabled={isSubmitting}
                 required
               />
 
@@ -140,8 +228,12 @@ export const SignupScreen: React.FC = () => {
                   type="password"
                   showPasswordToggle
                   value={password}
-                  onChange={(e) => setPassword(e.target.value)}
+                  onChange={(e) => {
+                    setPassword(e.target.value);
+                    if (localError) setLocalError(null);
+                  }}
                   autoComplete="new-password"
+                  disabled={isSubmitting}
                   required
                 />
 
@@ -188,81 +280,35 @@ export const SignupScreen: React.FC = () => {
                   size="lg"
                   isLoading={isSubmitting}
                 >
-                  Create Account
+                  {isSubmitting ? 'Creating Account...' : 'Create Account'}
                 </Button>
               </div>
             </form>
 
-            {/* Social Divider */}
-            <div className="my-6 flex items-center justify-center relative">
-              <div className="border-t border-slate-200 w-full absolute"></div>
-              <span className="bg-white px-3 text-[11px] font-semibold uppercase tracking-wider text-slate-400 relative z-10">
-                OR SIGN UP WITH
-              </span>
-            </div>
-
-            {/* Social Buttons */}
-            <div className="grid grid-cols-2 gap-3 relative">
-              <Button
-                variant="outline"
-                size="md"
-                onClick={signInWithGoogle}
-                leftIcon={
-                  <svg className="w-4 h-4" viewBox="0 0 24 24">
-                    <path
-                      fill="#4285F4"
-                      d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z"
-                    />
-                    <path
-                      fill="#34A853"
-                      d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.1-6.72-4.93H1.25v3.15C3.26 21.36 7.33 24 12 24z"
-                    />
-                    <path
-                      fill="#FBBC05"
-                      d="M5.28 14.27c-.25-.72-.38-1.49-.38-2.27s.13-1.55.38-2.27V6.58H1.25C.45 8.18 0 10.03 0 12s.45 3.82 1.25 5.42l4.03-3.15z"
-                    />
-                    <path
-                      fill="#EA4335"
-                      d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.33 0 3.26 2.64 1.25 6.58l4.03 3.15c.95-2.83 3.6-4.98 6.72-4.98z"
-                    />
-                  </svg>
-                }
-              >
-                Google
-              </Button>
-
-              <div className="relative">
-                <Button
-                  variant="outline"
-                  size="md"
-                  fullWidth
-                  onClick={handleAppleClick}
-                  leftIcon={
-                    <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24">
-                      <path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M15.97 6.37c.65-.79 1.1-1.89.98-3-.95.04-2.07.64-2.73 1.43-.58.68-1.1 1.77-.96 2.85 1.05.08 2.11-.53 2.71-1.28z" />
-                    </svg>
-                  }
-                >
-                  Apple
-                </Button>
-
-                {appleTooltip && (
-                  <div className="absolute -top-9 left-1/2 -translate-x-1/2 bg-slate-800 text-white text-[11px] px-2.5 py-1 rounded-md shadow-md whitespace-nowrap z-20">
-                    Apple sign-in coming soon!
-                  </div>
-                )}
-              </div>
-            </div>
+            <SocialAuthButtons
+              dividerLabel="OR SIGN UP WITH"
+              onError={(msg) => setLocalError(msg)}
+            />
           </div>
 
-          <div className="text-center pt-8 border-t border-slate-100 mt-6">
+          <div className="text-center pt-8 border-t border-slate-100 mt-6 space-y-2">
             <p className="text-xs text-slate-600">
               Already have an account?{' '}
               <Link
                 to="/login"
+                state={normalizedForLink ? { email: normalizedForLink } : undefined}
                 className="font-semibold text-primary-600 hover:text-primary-700 transition-colors"
               >
                 Sign in
+              </Link>
+            </p>
+            <p className="text-[11px] text-slate-500">
+              <Link
+                to="/"
+                state={normalizedForLink ? { email: normalizedForLink } : undefined}
+                className="hover:text-slate-700 underline transition-colors"
+              >
+                Use a different email
               </Link>
             </p>
           </div>

@@ -32,3 +32,20 @@ export function isLikelyEnglish(text: string): boolean {
 
   return englishStopwordCount / words.length >= 0.08;
 }
+
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+/**
+ * Normalizes an email address for consistent comparison and storage.
+ */
+export function normalizeEmail(email: string): string {
+  return email.trim().toLowerCase();
+}
+
+/**
+ * Validates basic email format before sending requests to auth endpoints.
+ */
+export function isValidEmail(email: string): boolean {
+  const normalized = normalizeEmail(email);
+  return normalized.length > 0 && normalized.length <= 254 && EMAIL_REGEX.test(normalized);
+}
