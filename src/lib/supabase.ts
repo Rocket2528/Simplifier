@@ -235,3 +235,46 @@ export class MockAuthService {
     this.setStoredUser(null);
   }
 }
+
+/**
+ * Extracts structured error_code and message from Supabase Edge Function responses,
+ * including FunctionsHttpError where the JSON payload is inside error.context.
+ */
+export async function extractEdgeFunctionError(
+  error: unknown,
+  data: unknown
+): Promise<{ errorCode?: string; message: string }> {
+  if (data && typeof data === 'object') {
+    const d = data as { error_code?: string; message?: string };
+    if (d.message || d.error_code) {
+      return {
+        errorCode: d.error_code,
+        message: d.message || 'Edge function returned an error.',
+      };
+    }
+  }
+
+  if (error && typeof error === 'object' && 'context' in error) {
+    const ctx = (error as { context?: unknown }).context;
+    if (ctx instanceof Response) {
+      try {
+        const parsed = (await ctx.clone().json()) as {
+          error_code?: string;
+          message?: string;
+        };
+        if (parsed && (parsed.message || parsed.error_code)) {
+          return {
+            errorCode: parsed.error_code,
+            message: parsed.message || 'Request failed.',
+          };
+        }
+      } catch {
+        // ignore non-JSON body
+      }
+    }
+  }
+
+  return {
+    message: error instanceof Error ? error.message : 'Unable to reach service.',
+  };
+}

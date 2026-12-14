@@ -1,3 +1,5 @@
+export type ReadingLevel = 'Simple' | 'Detailed' | 'Beginner';
+
 export interface ImportantDetail {
   label: string;
   value: string;
@@ -40,6 +42,7 @@ export interface SessionItem {
   requestId: string;
   timestamp: number;
   originalText: string;
+  level?: ReadingLevel;
   result: SimplificationResult;
 }
 

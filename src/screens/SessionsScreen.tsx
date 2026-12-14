@@ -1,68 +1,162 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
+import { AppShell } from '../components/common/AppShell';
+import { Button } from '../components/common/Button';
 import { useSimplifier } from '../context/SimplifierContext';
-import { Clock, Trash2, ArrowRight } from 'lucide-react';
+import { useToast } from '../context/ToastContext';
+import { ArrowRight, Clock, Plus, Trash2 } from 'lucide-react';
 
 export const SessionsView: React.FC = () => {
   const navigate = useNavigate();
-  const { sessions, loadSession, clearAllSessions } = useSimplifier();
+  const { showToast } = useToast();
+  const {
+    sessions,
+    isHistoryLoading,
+    loadSession,
+    deleteSessionItem,
+    clearAllSessions,
+  } = useSimplifier();
+
+  if (isHistoryLoading) {
+    return (
+      <div className="space-y-3" aria-busy="true">
+        {[1, 2, 3].map((i) => (
+          <div
+            key={i}
+            className="p-4 bg-app-card border border-app-border rounded-xl space-y-2 animate-pulse"
+          >
+            <div className="h-4 w-48 bg-slate-200 rounded" />
+            <div className="h-3 w-full bg-slate-200 rounded" />
+          </div>
+        ))}
+      </div>
+    );
+  }
 
   if (sessions.length === 0) {
     return (
-      <div className="flex flex-col items-center justify-center py-16 text-center">
-        <div className="w-14 h-14 rounded-full bg-slate-100 text-slate-400 flex items-center justify-center mb-4">
-          <Clock size={28} />
+      <div className="bg-app-card border border-app-border rounded-xl flex flex-col items-center justify-center py-16 px-6 text-center space-y-4">
+        <div className="w-12 h-12 rounded-xl bg-app-bg border border-app-border text-ink-muted flex items-center justify-center">
+          <Clock size={24} />
         </div>
-        <h2 className="text-lg font-bold text-slate-800 mb-1">No Active Sessions</h2>
-        <p className="text-xs text-slate-500 max-w-xs mb-6 leading-relaxed">
-          Simplifications made during this browser session appear here temporarily. Everything is cleared when you close your browser tab.
-        </p>
+        <div className="space-y-1 max-w-sm">
+          <h2 className="text-xl font-semibold text-ink-heading">No Saved History Yet</h2>
+          <p className="text-sm text-ink-body leading-relaxed">
+            Your simplified explanations will appear here so you can revisit them anytime.
+          </p>
+        </div>
+        <Button
+          type="button"
+          onClick={() => navigate('/workspace')}
+          leftIcon={<Plus size={16} />}
+        >
+          Simplify a text
+        </Button>
       </div>
     );
   }
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-between pb-2 border-b border-slate-100">
+      <div className="flex items-center justify-between pb-3 border-b border-app-border">
         <div>
-          <h2 className="text-sm font-bold text-slate-900">Current Browser Session</h2>
-          <p className="text-[11px] text-slate-400">
-            Ephemeral history · Cleared on tab close · Never saved to database
+          <h2 className="text-xl font-semibold text-ink-heading">Saved Simplifications</h2>
+          <p className="text-sm text-ink-muted">
+            Only visible to your account · {sessions.length}{' '}
+            {sessions.length === 1 ? 'item' : 'items'}
           </p>
         </div>
-        <button
+        <Button
           type="button"
-          onClick={clearAllSessions}
-          className="text-slate-400 hover:text-red-600 p-1 rounded transition-colors"
-          title="Clear session history"
-          aria-label="Clear session history"
+          variant="outline"
+          size="sm"
+          onClick={async () => {
+            await clearAllSessions();
+            showToast('History cleared.', 'info');
+          }}
+          leftIcon={<Trash2 size={14} />}
         >
-          <Trash2 size={16} />
-        </button>
+          Clear all
+        </Button>
       </div>
 
       <div className="space-y-3">
         {sessions.map((item) => (
           <div
             key={item.id}
-            onClick={() => {
-              loadSession(item);
-              navigate('/result');
-            }}
-            className="p-3.5 bg-white border border-slate-200 rounded-xl hover:border-primary-400 hover:shadow-xs transition-all cursor-pointer flex items-center justify-between group"
+            className="p-4 bg-app-card border border-app-border rounded-xl hover:border-primary/50 transition-colors duration-150 flex items-center justify-between gap-4"
           >
-            <div className="pr-3 flex-1 overflow-hidden">
-              <h3 className="text-xs font-semibold text-slate-900 truncate mb-1">
-                {item.result.title}
-              </h3>
-              <p className="text-[11px] text-slate-500 truncate font-mono">
-                {item.originalText.slice(0, 90)}...
+            <button
+              type="button"
+              onClick={() => {
+                loadSession(item);
+                navigate('/result');
+              }}
+              className="flex-1 text-left min-w-0 space-y-1"
+            >
+              <div className="flex items-center gap-2">
+                <h3 className="text-sm font-semibold text-ink-heading truncate">
+                  {item.result.title}
+                </h3>
+                {item.level && (
+                  <span className="text-[11px] font-medium text-primary bg-primary-tint px-2 py-0.5 rounded flex-shrink-0">
+                    {item.level}
+                  </span>
+                )}
+              </div>
+              <p className="text-xs text-ink-body truncate">
+                {item.originalText.slice(0, 110)}
               </p>
+              <p className="text-xs text-ink-muted">
+                {new Date(item.timestamp).toLocaleString()}
+              </p>
+            </button>
+
+            <div className="flex items-center gap-2 flex-shrink-0">
+              <button
+                type="button"
+                onClick={async () => {
+                  await deleteSessionItem(item.id);
+                  showToast('Removed from history.', 'info');
+                }}
+                className="p-2 text-ink-muted hover:text-status-error rounded-lg transition-colors duration-150"
+                aria-label={`Delete ${item.result.title}`}
+              >
+                <Trash2 size={15} />
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  loadSession(item);
+                  navigate('/result');
+                }}
+                className="p-2 text-ink-muted hover:text-primary rounded-lg transition-colors duration-150"
+                aria-label={`Open ${item.result.title}`}
+              >
+                <ArrowRight size={16} />
+              </button>
             </div>
-            <ArrowRight size={16} className="text-slate-400 group-hover:text-primary-600 group-hover:translate-x-0.5 transition-all flex-shrink-0" />
           </div>
         ))}
       </div>
     </div>
+  );
+};
+
+export const HistoryScreen: React.FC = () => {
+  return (
+    <AppShell>
+      <div className="max-w-[760px] mx-auto space-y-6">
+        <div className="space-y-1">
+          <h1 className="text-[28px] sm:text-[32px] font-bold text-ink-heading tracking-tight">
+            History
+          </h1>
+          <p className="text-base text-ink-body">
+            Review or reopen your past plain-English explanations.
+          </p>
+        </div>
+        <SessionsView />
+      </div>
+    </AppShell>
   );
 };

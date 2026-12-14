@@ -5,6 +5,7 @@ import {
   MockAuthService,
   MockUser,
   MockSession,
+  extractEdgeFunctionError,
 } from '../lib/supabase';
 import { User, Session } from '@supabase/supabase-js';
 import { isValidEmail, normalizeEmail } from '../lib/validation';
@@ -26,7 +27,9 @@ export interface AuthContextType {
     fullName: string
   ) => Promise<{ error: Error | null; needsConfirmation?: boolean; alreadyExists?: boolean }>;
   signInWithGoogle: () => Promise<{ error: Error | null }>;
+  signInWithApple: () => Promise<{ error: Error | null }>;
   resetPasswordForEmail: (email: string) => Promise<{ error: Error | null }>;
+  updatePassword: (newPassword: string) => Promise<{ error: Error | null }>;
   signOut: () => Promise<void>;
   ensureAnonymousSession: () => Promise<void>;
   clearAuthError: () => void;
@@ -136,11 +139,13 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         });
 
         if (error) {
-          const message =
-            (data && typeof data.message === 'string' && data.message) ||
-            error.message ||
-            'Unable to verify email right now. Please try again.';
-          return { exists: null, error: new Error(message) };
+          const parsed = await extractEdgeFunctionError(error, data);
+          return {
+            exists: null,
+            error: new Error(
+              parsed.message || 'Unable to verify email right now. Please try again.'
+            ),
+          };
         }
 
         if (typeof data?.exists !== 'boolean') {
@@ -163,7 +168,16 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       }
     }
 
-    // Zero-config mock/sandbox directory check
+    if (import.meta.env.PROD) {
+      return {
+        exists: null,
+        error: new Error(
+          'Authentication service is not configured for production. Please set VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY.'
+        ),
+      };
+    }
+
+    // Zero-config mock/sandbox directory check (local development only)
     return { exists: MockAuthService.checkEmailExists(normalized), error: null };
   };
 
@@ -316,10 +330,40 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       });
       if (error) setAuthError(error.message);
       return { error: error ?? null };
+    } else if (import.meta.env.PROD) {
+      const err = new Error('Authentication service is not configured for production.');
+      setAuthError(err.message);
+      return { error: err };
     } else {
       const { user: mockUser, session: mockSession } = MockAuthService.signInWithOAuthMock(
         'google.user@example.com',
         'Google User'
+      );
+      setUser(mockUser);
+      setSession(mockSession);
+      return { error: null };
+    }
+  };
+
+  const signInWithApple = async (): Promise<{ error: Error | null }> => {
+    setAuthError(null);
+    if (isLiveSupabaseConfigured && supabase) {
+      const { error } = await supabase.auth.signInWithOAuth({
+        provider: 'apple',
+        options: {
+          redirectTo: new URL(import.meta.env.BASE_URL, window.location.origin).toString(),
+        },
+      });
+      if (error) setAuthError(error.message);
+      return { error: error ?? null };
+    } else if (import.meta.env.PROD) {
+      const err = new Error('Authentication service is not configured for production.');
+      setAuthError(err.message);
+      return { error: err };
+    } else {
+      const { user: mockUser, session: mockSession } = MockAuthService.signInWithOAuthMock(
+        'apple.user@example.com',
+        'Apple User'
       );
       setUser(mockUser);
       setSession(mockSession);
@@ -336,8 +380,27 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         ).toString(),
       });
       return { error: error ?? null };
+    } else if (import.meta.env.PROD) {
+      return {
+        error: new Error('Authentication service is not configured for production.'),
+      };
     } else {
-      // Mock success
+      // Mock success (local development only)
+      return { error: null };
+    }
+  };
+
+  const updatePassword = async (newPassword: string): Promise<{ error: Error | null }> => {
+    setAuthError(null);
+    if (isLiveSupabaseConfigured && supabase) {
+      const { error } = await supabase.auth.updateUser({ password: newPassword });
+      if (error) setAuthError(error.message);
+      return { error: error ?? null };
+    } else if (import.meta.env.PROD) {
+      return {
+        error: new Error('Authentication service is not configured for production.'),
+      };
+    } else {
       return { error: null };
     }
   };
@@ -373,7 +436,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         signInWithPassword,
         signUp,
         signInWithGoogle,
+        signInWithApple,
         resetPasswordForEmail,
+        updatePassword,
         signOut,
         ensureAnonymousSession,
         clearAuthError,

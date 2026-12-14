@@ -1,20 +1,24 @@
-import React, { createContext, useContext, useState, useRef } from 'react';
+import React, { createContext, useContext, useEffect, useState, useRef } from 'react';
 import {
   SimplificationResult,
   SessionItem,
   AppTab,
   SimplifierErrorCode,
+  ReadingLevel,
 } from '../types/simplification';
 import { MAX_CHAR_LIMIT } from '../lib/constants';
 import { EdgeFunctionService } from '../lib/edgeFunctionService';
+import { HistoryService } from '../lib/historyService';
+import { useAuth } from './AuthContext';
 
 const STORAGE_DRAFT_KEY = 'simplifier_active_draft';
-const STORAGE_SESSIONS_KEY = 'simplifier_browser_sessions';
 
 export interface SimplifierContextType {
   // Input & Draft state
   text: string;
   setText: (text: string) => void;
+  level: ReadingLevel;
+  setLevel: (level: ReadingLevel) => void;
   clearDraft: () => void;
   clearError: () => void;
   trimTextToLimit: () => void;
@@ -26,24 +30,28 @@ export interface SimplifierContextType {
   // Active Execution State
   requestId: string | null;
   isLoading: boolean;
+  isHistoryLoading: boolean;
   result: SimplificationResult | null;
   errorCode: SimplifierErrorCode | null;
   errorMessage: string | null;
 
   // Actions
-  startSimplification: (overrideText?: string) => Promise<boolean>;
+  startSimplification: (overrideText?: string, overrideLevel?: ReadingLevel) => Promise<boolean>;
   retryCurrent: () => Promise<boolean>;
   resetToNewSimplification: () => void;
 
-  // Session History (In-memory & sessionStorage only)
+  // Saved / Session History (Supabase RLS for signed-in users, local for dev)
   sessions: SessionItem[];
   loadSession: (session: SessionItem) => void;
-  clearAllSessions: () => void;
+  deleteSessionItem: (id: string) => Promise<void>;
+  clearAllSessions: () => Promise<void>;
 }
 
 const SimplifierContext = createContext<SimplifierContextType | undefined>(undefined);
 
 export const SimplifierProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const { user, isAnonymous } = useAuth();
+
   // Restore draft from sessionStorage if available
   const [text, setTextState] = useState<string>(() => {
     try {
@@ -53,24 +61,38 @@ export const SimplifierProvider: React.FC<{ children: React.ReactNode }> = ({ ch
     }
   });
 
+  const [level, setLevel] = useState<ReadingLevel>('Simple');
   const [activeTab, setActiveTab] = useState<AppTab>('simplify');
   const [requestId, setRequestId] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
+  const [isHistoryLoading, setIsHistoryLoading] = useState(false);
   const [result, setResult] = useState<SimplificationResult | null>(null);
   const [errorCode, setErrorCode] = useState<SimplifierErrorCode | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [sessions, setSessions] = useState<SessionItem[]>([]);
 
   const abortControllerRef = useRef<AbortController | null>(null);
 
-  // In-session temporary history
-  const [sessions, setSessions] = useState<SessionItem[]>(() => {
-    try {
-      const saved = sessionStorage.getItem(STORAGE_SESSIONS_KEY);
-      return saved ? JSON.parse(saved) : [];
-    } catch {
-      return [];
+  // Load user-scoped history whenever auth user changes
+  useEffect(() => {
+    let active = true;
+    async function loadUserHistory() {
+      if (!user?.id) {
+        if (active) setSessions([]);
+        return;
+      }
+      setIsHistoryLoading(true);
+      const { items } = await HistoryService.list(user.id, isAnonymous);
+      if (active) {
+        setSessions(items);
+        setIsHistoryLoading(false);
+      }
     }
-  });
+    loadUserHistory();
+    return () => {
+      active = false;
+    };
+  }, [user?.id, isAnonymous]);
 
   const setText = (newText: string) => {
     setTextState(newText);
@@ -132,26 +154,37 @@ export const SimplifierProvider: React.FC<{ children: React.ReactNode }> = ({ ch
 
   const loadSession = (sessionItem: SessionItem) => {
     setText(sessionItem.originalText);
+    if (sessionItem.level) {
+      setLevel(sessionItem.level);
+    }
     setResult(sessionItem.result);
     setErrorCode(null);
     setErrorMessage(null);
     setActiveTab('simplify');
   };
 
-  const clearAllSessions = () => {
-    setSessions([]);
-    try {
-      sessionStorage.removeItem(STORAGE_SESSIONS_KEY);
-    } catch {
-      // ignore
+  const deleteSessionItem = async (id: string) => {
+    setSessions((prev) => prev.filter((item) => item.id !== id));
+    if (user?.id) {
+      await HistoryService.remove(user.id, isAnonymous, id);
     }
   };
 
-  const startSimplification = async (overrideText?: string): Promise<boolean> => {
+  const clearAllSessions = async () => {
+    setSessions([]);
+    if (user?.id) {
+      await HistoryService.clearAll(user.id, isAnonymous);
+    }
+  };
+
+  const startSimplification = async (
+    overrideText?: string,
+    overrideLevel?: ReadingLevel
+  ): Promise<boolean> => {
     const textToProcess = (overrideText ?? text).trim();
+    const effectiveLevel = overrideLevel ?? level;
     if (!textToProcess || isLoading) return false;
 
-    // Prevent duplicate active submissions
     if (abortControllerRef.current) {
       abortControllerRef.current.abort();
     }
@@ -169,7 +202,8 @@ export const SimplifierProvider: React.FC<{ children: React.ReactNode }> = ({ ch
       const res = await EdgeFunctionService.simplifyText(
         textToProcess,
         newReqId,
-        abortController.signal
+        abortController.signal,
+        effectiveLevel
       );
 
       if (!res.success || !res.data) {
@@ -180,24 +214,20 @@ export const SimplifierProvider: React.FC<{ children: React.ReactNode }> = ({ ch
 
       setResult(res.data);
 
-      // Save to ephemeral session storage
       const newSessionItem: SessionItem = {
         id: crypto.randomUUID(),
         requestId: newReqId,
         timestamp: Date.now(),
         originalText: textToProcess,
+        level: effectiveLevel,
         result: res.data,
       };
 
-      setSessions((prev) => {
-        const updated = [newSessionItem, ...prev.slice(0, 9)];
-        try {
-          sessionStorage.setItem(STORAGE_SESSIONS_KEY, JSON.stringify(updated));
-        } catch {
-          // ignore
-        }
-        return updated;
-      });
+      const saved = user?.id
+        ? await HistoryService.save(user.id, isAnonymous, newSessionItem)
+        : { savedItem: newSessionItem };
+
+      setSessions((prev) => [saved.savedItem, ...prev.filter((p) => p.id !== saved.savedItem.id)].slice(0, 30));
 
       return true;
     } catch (err: unknown) {
@@ -221,6 +251,8 @@ export const SimplifierProvider: React.FC<{ children: React.ReactNode }> = ({ ch
       value={{
         text,
         setText,
+        level,
+        setLevel,
         clearDraft,
         clearError,
         trimTextToLimit,
@@ -228,6 +260,7 @@ export const SimplifierProvider: React.FC<{ children: React.ReactNode }> = ({ ch
         setActiveTab,
         requestId,
         isLoading,
+        isHistoryLoading,
         result,
         errorCode,
         errorMessage,
@@ -236,6 +269,7 @@ export const SimplifierProvider: React.FC<{ children: React.ReactNode }> = ({ ch
         resetToNewSimplification,
         sessions,
         loadSession,
+        deleteSessionItem,
         clearAllSessions,
       }}
     >

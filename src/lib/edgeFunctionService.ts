@@ -1,5 +1,5 @@
-import { SimplificationResult, SimplifierErrorCode, ImportantDetail } from '../types/simplification';
-import { supabase, isLiveSupabaseConfigured } from './supabase';
+import { SimplificationResult, SimplifierErrorCode, ImportantDetail, ReadingLevel } from '../types/simplification';
+import { supabase, isLiveSupabaseConfigured, extractEdgeFunctionError } from './supabase';
 import { performMeaningCheck } from './preservation';
 import { isLikelyEnglish } from './validation';
 import { MAX_CHAR_LIMIT, MIN_CHAR_LIMIT } from './constants';
@@ -19,7 +19,8 @@ export class EdgeFunctionService {
   static async simplifyText(
     text: string,
     requestId: string,
-    abortSignal?: AbortSignal
+    abortSignal?: AbortSignal,
+    level: ReadingLevel = 'Simple'
   ): Promise<SimplifyExecutionResult> {
     const trimmed = text.trim();
 
@@ -53,17 +54,18 @@ export class EdgeFunctionService {
     if (isLiveSupabaseConfigured && supabase) {
       try {
         const { data, error } = await supabase.functions.invoke('simplify', {
-          body: { requestId, text: trimmed },
+          body: { requestId, text: trimmed, level },
           headers: {
             'Content-Type': 'application/json',
           },
         });
 
         if (error) {
+          const parsed = await extractEdgeFunctionError(error, data);
           return {
             success: false,
-            errorCode: (data?.error_code as SimplifierErrorCode) || 'AI_SERVICE_ERROR',
-            errorMessage: error.message || 'Error communicating with Supabase Edge Function',
+            errorCode: (parsed.errorCode as SimplifierErrorCode) || 'AI_SERVICE_ERROR',
+            errorMessage: parsed.message || 'Error communicating with Supabase Edge Function',
           };
         }
 

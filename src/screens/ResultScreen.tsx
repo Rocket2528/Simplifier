@@ -1,17 +1,26 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Header } from '../components/common/Header';
+import { AppShell } from '../components/common/AppShell';
 import { Button } from '../components/common/Button';
 import { useSimplifier } from '../context/SimplifierContext';
+import { useToast } from '../context/ToastContext';
 import { SimplificationResult, ImportantDetail } from '../types/simplification';
-import { ShieldCheck, Plus, ChevronDown, ChevronUp, AlertTriangle } from 'lucide-react';
+import {
+  AlertTriangle,
+  ArrowLeft,
+  ChevronDown,
+  ChevronUp,
+  Copy,
+  Plus,
+  ShieldCheck,
+} from 'lucide-react';
 
 export const ResultScreen: React.FC = () => {
   const navigate = useNavigate();
+  const { showToast } = useToast();
   const { result: contextResult, text: contextText, resetToNewSimplification } = useSimplifier();
   const [showOriginalText, setShowOriginalText] = useState(false);
 
-  // Fallback demo result matching Figma frame if user navigates directly to /result
   const fallbackResult: SimplificationResult = {
     title: 'How this agreement ends if there is a contract problem',
     intro:
@@ -46,88 +55,44 @@ export const ResultScreen: React.FC = () => {
     possibleNegationFlip: false,
   };
 
-  // Check for demo=refund query parameter for testing
-  const isRefundDemo = typeof window !== 'undefined' && window.location.search.includes('demo=refund');
+  const result = contextResult || fallbackResult;
+  const text = contextText || 'No source passage loaded in this view.';
 
-  const refundDemoResult: SimplificationResult = {
-    title: 'Plain-English Breakdown of Refund & Return Policy',
-    intro:
-      'Here is an easy-to-understand summary of how cancellations, returns, and refunds work under this policy, including required deadlines and conditions:',
-    steps: [
-      {
-        title: 'Order Cancellation Window',
-        body: 'You can cancel an eligible order within **24 hours** for a full refund, provided order fulfillment or shipping has not yet started.',
-      },
-      {
-        title: 'Return Request Period',
-        body: 'If your item has already been delivered, you must submit a formal return request within **7 calendar days** of delivery.',
-      },
-      {
-        title: 'Inspection & Refund Processing',
-        body: 'Once the returned item is received and inspected, approved refunds are generally issued to your original payment method within **5–10 business days**.',
-      },
-    ],
-    importantDetails: [
-      {
-        label: '24 hours',
-        value: 'Cancellation deadline for eligible full refunds, provided fulfilment or shipping has not started.',
-        category: 'deadline',
-      },
-      {
-        label: '7 calendar days',
-        value: 'Deadline to submit a return request after delivery.',
-        category: 'deadline',
-      },
-      {
-        label: '5–10 business days',
-        value: 'General refund processing period after approval and inspection.',
-        category: 'deadline',
-      },
-      {
-        label: 'Conditions',
-        value: 'Refund eligibility depends on order status, payment method, product condition, and required documentation.',
-        category: 'condition',
-      },
-      {
-        label: 'Exceptions',
-        value: 'Customer support may explicitly approve exceptions to applicable deadlines.',
-        category: 'exception',
-      },
-      {
-        label: 'Warning',
-        value: 'Items returned without prior authorization are subject to rejection.',
-        category: 'warning',
-      },
-    ],
-    preservedFacts: [],
-    limitations: [],
-    unsupported: false,
-    possibleNegationFlip: false,
-  };
-
-  const result = isRefundDemo ? refundDemoResult : (contextResult || fallbackResult);
-  const text = isRefundDemo
-    ? 'REFUND AND CANCELLATION POLICY: Customers may cancel an eligible order within 24 hours for a full refund, provided that fulfilment or shipping has not started...'
-    : (contextText || 'DEFAULT & REMEDIES NOTICE: The Tenant hereby covenants with the Landlord...');
-
-  // Extract details list supporting both importantDetails and preservedFacts
   const rawDetails: ImportantDetail[] =
     result.importantDetails && result.importantDetails.length > 0
       ? result.importantDetails
       : result.preservedFacts || [];
 
-  const handleNewSimplification = () => {
+  const handleSimplifyAnother = () => {
     resetToNewSimplification();
-    navigate('/');
+    navigate('/workspace');
   };
 
-  // Helper to render markdown bolding (**bold text**) in step bodies
+  const handleCopyExplanation = async () => {
+    const plain = [
+      result.title,
+      '',
+      result.intro,
+      '',
+      ...result.steps.map(
+        (step, i) => `${i + 1}. ${step.title}: ${step.body.replace(/\*\*([^*]+)\*\*/g, '$1')}`
+      ),
+    ].join('\n');
+
+    try {
+      await navigator.clipboard.writeText(plain);
+      showToast('Explanation copied to clipboard.', 'success');
+    } catch {
+      showToast('Could not copy to clipboard.', 'error');
+    }
+  };
+
   const formatBodyText = (content: string) => {
     const parts = content.split(/(\*\*[^*]+\*\*)/g);
     return parts.map((part, index) => {
       if (part.startsWith('**') && part.endsWith('**')) {
         return (
-          <strong key={index} className="font-bold text-slate-900">
+          <strong key={index} className="font-semibold text-ink-heading">
             {part.slice(2, -2)}
           </strong>
         );
@@ -137,154 +102,160 @@ export const ResultScreen: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-slate-100 flex justify-center py-6 px-4">
-      <div className="w-full bg-white rounded-3xl shadow-xl overflow-hidden border border-slate-200 flex flex-col min-h-screen relative pb-8">
-        <Header
-          showBack
-          onBack={() => navigate('/')}
-          title="EXPLANATION"
-          rightAction={
-            <div className="flex items-center gap-2 text-slate-400">
-              {/* TODO: Add Share and More Actions menu in future release as defined in PRD */}
-            </div>
-          }
-        />
+    <AppShell>
+      <div className="max-w-[760px] mx-auto space-y-6">
+        <div className="flex items-center justify-between gap-4">
+          <button
+            type="button"
+            onClick={() => navigate('/workspace')}
+            className="inline-flex items-center gap-1.5 text-sm font-medium text-ink-body hover:text-ink-heading transition-colors duration-150"
+          >
+            <ArrowLeft size={16} />
+            <span>Back to Workspace</span>
+          </button>
 
-        <div className="p-6 flex-1 flex flex-col justify-between overflow-y-auto space-y-6">
-          <div className="space-y-6">
-            {/* Top Eyebrow Badge */}
-            <div>
-              <div className="flex items-center gap-1.5 text-primary-600 font-semibold text-xs mb-2">
-                <span className="w-1.5 h-1.5 rounded-full bg-primary-600" />
-                <span>Plain English Summary</span>
-              </div>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={handleCopyExplanation}
+            leftIcon={<Copy size={14} />}
+          >
+            Copy summary
+          </Button>
+        </div>
 
-              {/* Large Headline */}
-              <h1 className="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight leading-snug mb-3">
-                {result.title}
-              </h1>
+        <article className="bg-app-card border border-app-border rounded-xl p-6 sm:p-8 space-y-6">
+          <div className="space-y-2">
+            <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary uppercase tracking-wider">
+              Plain-English Explanation
+            </span>
+            <h1 className="text-[28px] sm:text-[32px] font-bold text-ink-heading tracking-tight leading-tight">
+              {result.title}
+            </h1>
+            <p className="text-base text-ink-body leading-relaxed">
+              {result.intro}
+            </p>
+          </div>
 
-              {/* Intro Paragraph */}
-              <p className="text-sm text-slate-600 leading-relaxed">
-                {result.intro}
+          {result.possibleNegationFlip && (
+            <div
+              role="alert"
+              className="p-3.5 bg-amber-50 border border-status-warning/30 rounded-lg text-sm text-amber-900 flex items-start gap-2.5"
+            >
+              <AlertTriangle size={18} className="text-status-warning flex-shrink-0 mt-0.5" />
+              <p>
+                <strong>Attention:</strong> The source text contains conditional negations (prohibitions or exceptions) that require close review.
               </p>
             </div>
+          )}
 
-            {/* Possible Negation Flip Banner */}
-            {result.possibleNegationFlip && (
-              <div
-                role="alert"
-                className="p-3 bg-amber-50 border border-amber-200 rounded-xl text-xs text-amber-800 flex items-start gap-2"
-              >
-                <AlertTriangle size={16} className="text-amber-600 flex-shrink-0 mt-0.5" />
-                <p>
-                  <strong>Attention:</strong> The source text contains conditional negations (prohibitions or exceptions) that may require close review.
-                </p>
-              </div>
-            )}
-
-            {/* Numbered Steps */}
-            <div className="space-y-4">
+          {/* Numbered Steps */}
+          <div className="space-y-4">
+            <h2 className="text-xl font-semibold text-ink-heading">Key Points</h2>
+            <div className="divide-y divide-app-border">
               {result.steps.map((step, idx) => (
-                <div key={idx} className="space-y-3">
-                  <div className="flex items-start gap-3">
-                    <div className="w-6 h-6 rounded-full bg-primary-50 text-primary-600 text-xs font-bold flex items-center justify-center flex-shrink-0 mt-0.5">
-                      {idx + 1}
-                    </div>
-                    <div className="flex-1 space-y-1">
-                      <h2 className="text-sm font-bold text-slate-900">
-                        {step.title}
-                      </h2>
-                      <p className="text-xs text-slate-600 leading-relaxed font-sans">
-                        {formatBodyText(step.body)}
-                      </p>
-                    </div>
+                <div key={idx} className="py-3.5 first:pt-0 last:pb-0 flex items-start gap-3">
+                  <div className="w-6 h-6 rounded-full bg-primary-tint text-primary text-xs font-semibold flex items-center justify-center flex-shrink-0 mt-0.5">
+                    {idx + 1}
                   </div>
-                  {idx < result.steps.length - 1 && (
-                    <div className="border-t border-slate-100 ml-9" />
-                  )}
+                  <div className="space-y-1">
+                    <h3 className="text-sm font-semibold text-ink-heading">
+                      {step.title}
+                    </h3>
+                    <p className="text-sm text-ink-body leading-relaxed">
+                      {formatBodyText(step.body)}
+                    </p>
+                  </div>
                 </div>
               ))}
             </div>
+          </div>
 
-            {/* Dedicated Section: Important Details to Remember */}
-            <div className="bg-white rounded-2xl border border-slate-200/90 p-4 sm:p-5 shadow-sm space-y-3.5">
-              <div className="flex items-center gap-1.5 text-xs font-bold tracking-wider text-slate-500 uppercase">
-                <ShieldCheck size={16} className="text-primary-600" />
-                <span>IMPORTANT DETAILS TO REMEMBER</span>
-              </div>
-
-              {rawDetails.length > 0 ? (
-                <div className="divide-y divide-slate-100">
-                  {rawDetails.map((item, dIdx) => (
-                    <div
-                      key={dIdx}
-                      className="py-2.5 flex items-start gap-2.5 text-xs text-slate-700 leading-relaxed"
-                    >
-                      <span className="w-1.5 h-1.5 rounded-full bg-primary-600 flex-shrink-0 mt-1.5" />
-                      <div className="flex-1">
-                        <strong className="font-bold text-slate-900 mr-1.5">
-                          {item.label}:
-                        </strong>
-                        <span className="font-sans text-slate-700">
-                          {item.value}
-                        </span>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              ) : (
-                <div className="py-4 text-center text-xs text-slate-400">
-                  No specific deadlines, conditions, or exceptions were identified in this passage.
-                </div>
-              )}
+          {/* Important Details */}
+          <div className="bg-app-bg border border-app-border rounded-xl p-4 sm:p-5 space-y-3">
+            <div className="flex items-center gap-2 text-xs font-semibold tracking-wider text-ink-heading uppercase">
+              <ShieldCheck size={16} className="text-primary" />
+              <span>Important Details to Remember</span>
             </div>
 
-            {/* Limitations Notice */}
-            {result.limitations.length > 0 && (
-              <div className="p-3.5 bg-slate-50 border border-slate-200 rounded-xl space-y-1 text-xs">
-                <span className="font-bold text-slate-700">Limitations & Context:</span>
-                <ul className="list-disc pl-4 text-slate-600 space-y-0.5">
-                  {result.limitations.map((limit, lIdx) => (
-                    <li key={lIdx}>{limit}</li>
-                  ))}
-                </ul>
+            {rawDetails.length > 0 ? (
+              <div className="divide-y divide-app-border">
+                {rawDetails.map((item, dIdx) => (
+                  <div
+                    key={dIdx}
+                    className="py-2.5 first:pt-0 last:pb-0 flex items-start gap-2 text-sm text-ink-body"
+                  >
+                    <span className="w-1.5 h-1.5 rounded-full bg-primary flex-shrink-0 mt-2" />
+                    <div>
+                      <strong className="font-semibold text-ink-heading mr-1.5">
+                        {item.label}:
+                      </strong>
+                      <span>{item.value}</span>
+                    </div>
+                  </div>
+                ))}
               </div>
+            ) : (
+              <p className="text-sm text-ink-muted">
+                No specific deadlines, conditions, or exceptions were identified.
+              </p>
             )}
           </div>
 
-          {/* Bottom Actions */}
-          <div className="pt-6 space-y-4">
+          {result.limitations.length > 0 && (
+            <div className="p-4 bg-app-bg border border-app-border rounded-lg space-y-1 text-sm">
+              <span className="font-semibold text-ink-heading">Limitations & Context:</span>
+              <ul className="list-disc pl-5 text-ink-body space-y-1">
+                {result.limitations.map((limit, lIdx) => (
+                  <li key={lIdx}>{limit}</li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+          {/* Actions */}
+          <div className="pt-2 flex flex-col sm:flex-row gap-3">
             <Button
-              fullWidth
+              type="button"
               size="lg"
-              onClick={handleNewSimplification}
+              fullWidth
+              onClick={handleSimplifyAnother}
               leftIcon={<Plus size={18} />}
             >
-              New Simplification
+              Simplify another
             </Button>
-
-            {/* Expandable Original Text Section */}
-            <div className="text-center">
-              <button
-                type="button"
-                onClick={() => setShowOriginalText((prev) => !prev)}
-                className="inline-flex items-center gap-1 text-xs font-medium text-slate-500 hover:text-slate-800 transition-colors py-1 cursor-pointer"
-                aria-expanded={showOriginalText}
-              >
-                <span>View original text</span>
-                {showOriginalText ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
-              </button>
-
-              {showOriginalText && (
-                <div className="mt-3 p-4 bg-slate-50 border border-slate-200 rounded-xl text-left text-xs text-slate-700 leading-relaxed font-sans max-h-48 overflow-y-auto whitespace-pre-wrap">
-                  {text || 'No source text in memory.'}
-                </div>
-              )}
-            </div>
+            <Button
+              type="button"
+              variant="outline"
+              size="lg"
+              fullWidth
+              onClick={handleCopyExplanation}
+              leftIcon={<Copy size={16} />}
+            >
+              Copy summary
+            </Button>
           </div>
-        </div>
+
+          <div className="text-center pt-2">
+            <button
+              type="button"
+              onClick={() => setShowOriginalText((prev) => !prev)}
+              className="inline-flex items-center gap-1 text-sm font-medium text-ink-muted hover:text-ink-heading transition-colors duration-150"
+              aria-expanded={showOriginalText}
+            >
+              <span>View original text</span>
+              {showOriginalText ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
+            </button>
+
+            {showOriginalText && (
+              <div className="mt-3 p-4 bg-app-bg border border-app-border rounded-lg text-left text-sm text-ink-body leading-relaxed max-h-60 overflow-y-auto whitespace-pre-wrap">
+                {text}
+              </div>
+            )}
+          </div>
+        </article>
       </div>
-    </div>
+    </AppShell>
   );
 };

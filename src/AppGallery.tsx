@@ -115,11 +115,11 @@ export const DesignSystemGallery: React.FC = () => {
             </Card>
 
             <Card variant="excess">
-              <div className="flex items-center justify-between text-xs font-semibold text-excess-text mb-1">
+              <div className="flex items-center justify-between text-xs font-semibold text-status-error mb-1">
                 <span>Excess Text (620 chars)</span>
                 <span className="cursor-pointer underline">Copy</span>
               </div>
-              <p className="text-xs text-excess-text/90 leading-relaxed font-mono">
+              <p className="text-xs text-status-error/90 leading-relaxed font-mono">
                 ...Furthermore, in instances of unverified sub-leasing, penalties apply...
               </p>
             </Card>

@@ -11,10 +11,10 @@ export const Card: React.FC<CardProps> = ({
   ...props
 }) => {
   const variantStyles = {
-    default: 'bg-white border border-slate-200/90 shadow-sm',
-    subtle: 'bg-slate-50/60 border border-slate-200/60',
-    excess: 'bg-excess-bg border border-excess-border',
-    highlight: 'bg-primary-50/50 border border-primary-100',
+    default: 'bg-app-card border border-app-border shadow-sm',
+    subtle: 'bg-app-bg border border-app-border',
+    excess: 'bg-red-50 border border-status-error/30',
+    highlight: 'bg-primary-tint border border-primary/20',
   };
 
   return (

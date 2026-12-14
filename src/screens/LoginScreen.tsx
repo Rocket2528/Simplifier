@@ -2,21 +2,24 @@ import React, { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Input } from '../components/common/Input';
 import { Button } from '../components/common/Button';
-import { Header } from '../components/common/Header';
+import { AuthSplitLayout } from '../components/auth/AuthSplitLayout';
 import { SocialAuthButtons } from '../components/auth/SocialAuthButtons';
 import { useAuth } from '../context/AuthContext';
+import { useToast } from '../context/ToastContext';
 import { isValidEmail, normalizeEmail } from '../lib/validation';
 import { CheckCircle2 } from 'lucide-react';
 
 interface LoginLocationState {
   email?: string;
   fromEmailCheck?: boolean;
+  from?: { pathname?: string };
 }
 
 export const LoginScreen: React.FC = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const { signInWithPassword, resetPasswordForEmail, authError, clearAuthError } = useAuth();
+  const { showToast } = useToast();
 
   const routeState = (location.state as LoginLocationState | null) || null;
   const [email, setEmail] = useState(routeState?.email || '');
@@ -41,6 +44,7 @@ export const LoginScreen: React.FC = () => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isSubmitting) return;
     setLocalError(null);
     setSuggestSignup(false);
     setResetSent(false);
@@ -66,9 +70,12 @@ export const LoginScreen: React.FC = () => {
       if (accountNotFound) {
         setSuggestSignup(true);
       }
-    } else {
-      navigate('/workspace');
+      return;
     }
+
+    showToast('Signed in successfully.', 'success');
+    const redirectTarget = routeState?.from?.pathname || '/workspace';
+    navigate(redirectTarget, { replace: true });
   };
 
   const handleForgotPassword = async () => {
@@ -82,176 +89,161 @@ export const LoginScreen: React.FC = () => {
     const { error } = await resetPasswordForEmail(normalized);
     if (error) {
       setLocalError(error.message);
+      showToast(error.message, 'error');
     } else {
       setResetSent(true);
+      showToast('Password reset link sent.', 'success');
     }
   };
 
   const normalizedForLink = normalizeEmail(email);
 
   return (
-    <div className="min-h-screen bg-slate-100 flex justify-center py-6 px-4">
-      <div className="w-full bg-white rounded-3xl shadow-xl overflow-hidden border border-slate-200 flex flex-col min-h-screen relative">
-        <Header brand showBack onBack={() => navigate('/', { state: { email: normalizedForLink } })} />
+    <AuthSplitLayout>
+      <div className="space-y-6">
+        <div className="space-y-2">
+          <h1 className="text-[28px] sm:text-[32px] font-bold text-ink-heading tracking-tight leading-tight">
+            Log in
+          </h1>
+          <p className="text-base text-ink-body leading-relaxed">
+            Sign in with your existing account to continue.
+          </p>
+        </div>
 
-        <div className="p-6 flex-1 flex flex-col justify-between max-w-md w-full mx-auto">
-          <div>
-            <div className="mb-2">
-              <span className="text-xs font-bold tracking-widest text-primary-600 uppercase">
-                SIMPLIFIER
+        {fromEmailCheck && email && (
+          <div
+            role="status"
+            className="p-3 rounded-lg bg-primary-tint border border-primary/20 text-xs text-ink-heading flex items-center justify-between gap-2"
+          >
+            <div className="flex items-center gap-2 min-w-0">
+              <CheckCircle2 size={15} className="text-primary flex-shrink-0" />
+              <span className="truncate">
+                Account found for <strong>{email}</strong>
               </span>
             </div>
+            <Link
+              to="/auth"
+              state={{ email: normalizedForLink }}
+              className="font-semibold text-primary hover:underline whitespace-nowrap"
+            >
+              Change
+            </Link>
+          </div>
+        )}
 
-            <h1 className="text-3xl font-bold text-slate-900 tracking-tight mb-2">
-              Welcome back
-            </h1>
-            <p className="text-sm text-slate-600 leading-relaxed mb-6">
-              Sign in with your existing account to continue simplifying.
-            </p>
-
-            {fromEmailCheck && email && (
-              <div
-                role="status"
-                className="mb-5 p-3 rounded-xl bg-primary-50 border border-primary-100 text-xs text-primary-900 flex items-center justify-between gap-2"
-              >
-                <div className="flex items-center gap-2 min-w-0">
-                  <CheckCircle2 size={15} className="text-primary-600 flex-shrink-0" />
-                  <span className="truncate">
-                    Account found for <strong>{email}</strong>
-                  </span>
-                </div>
+        {(localError || authError) && (
+          <div
+            role="alert"
+            className="p-3 rounded-lg bg-red-50 border border-status-error/30 text-sm text-status-error space-y-1.5"
+          >
+            <p>{localError || authError}</p>
+            {suggestSignup && (
+              <p>
                 <Link
-                  to="/"
-                  state={{ email: normalizedForLink }}
-                  className="font-semibold text-primary-600 hover:text-primary-700 whitespace-nowrap"
+                  to="/signup"
+                  state={normalizedForLink ? { email: normalizedForLink } : undefined}
+                  className="font-semibold underline"
                 >
-                  Change
+                  Create an account with {normalizedForLink || 'this email'} →
                 </Link>
-              </div>
+              </p>
             )}
+          </div>
+        )}
 
-            {(localError || authError) && (
-              <div
-                role="alert"
-                className="mb-5 p-3 rounded-xl bg-red-50 border border-red-200 text-xs text-red-700 space-y-1.5"
-              >
-                <p>{localError || authError}</p>
-                {suggestSignup && (
-                  <p>
-                    <Link
-                      to="/signup"
-                      state={normalizedForLink ? { email: normalizedForLink } : undefined}
-                      className="font-semibold text-red-800 underline hover:text-red-900"
-                    >
-                      Create an account with {normalizedForLink || 'this email'} →
-                    </Link>
-                  </p>
-                )}
-              </div>
-            )}
+        {resetSent && (
+          <div
+            role="status"
+            className="p-3 rounded-lg bg-green-50 border border-status-success/30 text-sm text-status-success"
+          >
+            Password reset link sent to {email}. Check your inbox.
+          </div>
+        )}
 
-            {resetSent && (
-              <div
-                role="status"
-                className="mb-5 p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-700"
-              >
-                Password reset link sent to {email}. Please check your inbox.
-              </div>
-            )}
+        <form onSubmit={handleSubmit} className="space-y-4" noValidate>
+          <Input
+            label="Email address"
+            placeholder="name@example.com"
+            type="email"
+            value={email}
+            onChange={(e) => {
+              setEmail(e.target.value);
+              setFromEmailCheck(false);
+              if (localError) setLocalError(null);
+            }}
+            autoComplete="email"
+            disabled={isSubmitting}
+            required
+          />
 
-            <form onSubmit={handleSubmit} className="space-y-4" noValidate>
-              <Input
-                label="Email address"
-                placeholder="name@example.com"
-                type="email"
-                value={email}
-                onChange={(e) => {
-                  setEmail(e.target.value);
-                  setFromEmailCheck(false);
-                  if (localError) setLocalError(null);
-                }}
-                autoComplete="email"
-                disabled={isSubmitting}
-                required
+          <Input
+            label="Password"
+            placeholder="••••••••"
+            type="password"
+            showPasswordToggle
+            value={password}
+            onChange={(e) => {
+              setPassword(e.target.value);
+              if (localError) setLocalError(null);
+            }}
+            autoComplete="current-password"
+            autoFocus={fromEmailCheck}
+            disabled={isSubmitting}
+            required
+          />
+
+          <div className="flex items-center justify-between text-sm pt-1">
+            <label className="flex items-center gap-2 cursor-pointer select-none text-ink-body">
+              <input
+                type="checkbox"
+                checked={rememberDevice}
+                onChange={(e) => setRememberDevice(e.target.checked)}
+                className="w-4 h-4 rounded border-app-border text-primary focus:ring-primary cursor-pointer"
               />
+              <span>Remember device</span>
+            </label>
 
-              <Input
-                label="Password"
-                placeholder="••••••••"
-                type="password"
-                showPasswordToggle
-                value={password}
-                onChange={(e) => {
-                  setPassword(e.target.value);
-                  if (localError) setLocalError(null);
-                }}
-                autoComplete="current-password"
-                autoFocus={fromEmailCheck}
-                disabled={isSubmitting}
-                required
-              />
-
-              <div className="flex items-center justify-between text-xs pt-1">
-                <label className="flex items-center gap-2 cursor-pointer select-none text-slate-600">
-                  <input
-                    type="checkbox"
-                    checked={rememberDevice}
-                    onChange={(e) => setRememberDevice(e.target.checked)}
-                    className="w-4 h-4 rounded border-slate-300 text-primary-600 focus:ring-primary-600 cursor-pointer"
-                  />
-                  <span>Remember device</span>
-                </label>
-
-                <button
-                  type="button"
-                  onClick={handleForgotPassword}
-                  className="font-medium text-primary-600 hover:text-primary-700 transition-colors focus-visible:outline-primary-600"
-                >
-                  Forgot password?
-                </button>
-              </div>
-
-              <div className="pt-2">
-                <Button
-                  type="submit"
-                  fullWidth
-                  size="lg"
-                  isLoading={isSubmitting}
-                >
-                  {isSubmitting ? 'Signing In...' : 'Sign In'}
-                </Button>
-              </div>
-            </form>
-
-            <SocialAuthButtons
-              dividerLabel="OR CONTINUE WITH"
-              onError={(msg) => setLocalError(msg)}
-            />
+            <button
+              type="button"
+              onClick={handleForgotPassword}
+              className="font-medium text-primary hover:underline transition-colors duration-150"
+            >
+              Forgot password?
+            </button>
           </div>
 
-          <div className="text-center pt-8 border-t border-slate-100 mt-6 space-y-2">
-            <p className="text-xs text-slate-600">
-              Don&apos;t have an account?{' '}
-              <Link
-                to="/signup"
-                state={normalizedForLink ? { email: normalizedForLink } : undefined}
-                className="font-semibold text-primary-600 hover:text-primary-700 transition-colors"
-              >
-                Create an account
-              </Link>
-            </p>
-            <p className="text-[11px] text-slate-500">
-              <Link
-                to="/"
-                state={normalizedForLink ? { email: normalizedForLink } : undefined}
-                className="hover:text-slate-700 underline transition-colors"
-              >
-                Use a different email
-              </Link>
-            </p>
-          </div>
+          <Button type="submit" fullWidth size="lg" isLoading={isSubmitting}>
+            {isSubmitting ? 'Signing In...' : 'Log In'}
+          </Button>
+        </form>
+
+        <SocialAuthButtons
+          dividerLabel="OR CONTINUE WITH"
+          onError={(msg) => setLocalError(msg)}
+        />
+
+        <div className="text-center pt-4 border-t border-app-border space-y-1.5">
+          <p className="text-sm text-ink-body">
+            Don&apos;t have an account?{' '}
+            <Link
+              to="/signup"
+              state={normalizedForLink ? { email: normalizedForLink } : undefined}
+              className="font-semibold text-primary hover:underline"
+            >
+              Create account
+            </Link>
+          </p>
+          <p className="text-xs text-ink-muted">
+            <Link
+              to="/auth"
+              state={normalizedForLink ? { email: normalizedForLink } : undefined}
+              className="hover:text-ink-heading underline transition-colors duration-150"
+            >
+              Use a different email
+            </Link>
+          </p>
         </div>
       </div>
-    </div>
+    </AuthSplitLayout>
   );
 };

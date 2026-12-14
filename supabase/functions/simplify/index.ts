@@ -73,7 +73,7 @@ serve(async (req) => {
     const isAnonymous = Boolean(user.is_anonymous);
 
     // 2. Parse & Validate Input Payload
-    let body: { requestId?: string; text?: string };
+    let body: { requestId?: string; text?: string; level?: string };
     try {
       body = await req.json();
     } catch {
@@ -85,6 +85,8 @@ serve(async (req) => {
 
     requestId = body.requestId || '';
     const text = body.text || '';
+    const level =
+      body.level === 'Detailed' || body.level === 'Beginner' ? body.level : 'Simple';
     charCount = text.length;
 
     const validation = validateInput(text, requestId);
@@ -135,7 +137,7 @@ serve(async (req) => {
           signal: abortController.signal,
           body: JSON.stringify({
             systemInstruction: { parts: [{ text: SIMPLIFIER_SYSTEM_PROMPT }] },
-            contents: [{ parts: [{ text: `Simplify the following text:\n\n${text}` }] }],
+            contents: [{ parts: [{ text: `Simplify the following text at the "${level}" reading level:\n\n${text}` }] }],
             generationConfig: {
               responseMimeType: 'application/json',
               temperature: 0.1,
@@ -161,7 +163,7 @@ serve(async (req) => {
             model: 'gpt-4o-mini',
             messages: [
               { role: 'system', content: SIMPLIFIER_SYSTEM_PROMPT },
-              { role: 'user', content: `Simplify the following text:\n\n${text}` },
+              { role: 'user', content: `Simplify the following text at the "${level}" reading level:\n\n${text}` },
             ],
             response_format: { type: 'json_object' },
             temperature: 0.1,

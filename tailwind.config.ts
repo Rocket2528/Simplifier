@@ -6,24 +6,37 @@ export default {
     extend: {
       colors: {
         primary: {
+          DEFAULT: 'var(--color-primary)',
+          hover: 'var(--color-primary-hover)',
+          tint: 'var(--color-primary-tint)',
           50: '#EFF6FF',
           100: '#DBEAFE',
           200: '#BFDBFE',
           500: '#3B82F6',
-          600: '#2B59C3', // Exact Figma brand primary blue
-          700: '#1E46A7',
-          800: '#1E3A8A',
+          600: 'var(--color-primary)',
+          700: 'var(--color-primary-hover)',
+          800: '#1E40AF',
         },
-        excess: {
-          bg: '#FEF2F2',
-          border: '#FECACA',
-          text: '#991B1B',
+        app: {
+          bg: 'var(--color-bg)',
+          card: 'var(--color-card)',
+          border: 'var(--color-border)',
+          navy: 'var(--color-brand-navy)',
+        },
+        ink: {
+          heading: 'var(--color-text-heading)',
+          body: 'var(--color-text-body)',
+          muted: 'var(--color-text-muted)',
+        },
+        status: {
+          success: 'var(--color-success)',
+          warning: 'var(--color-warning)',
+          error: 'var(--color-error)',
         },
       },
       borderRadius: {
-        'xl': '12px',
-        '2xl': '16px',
-        '3xl': '24px',
+        lg: '8px',
+        xl: '12px',
       },
       fontFamily: {
         sans: [

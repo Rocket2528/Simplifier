@@ -28,7 +28,7 @@ export const Input: React.FC<InputProps> = ({
       {label && (
         <label
           htmlFor={inputId}
-          className="text-xs font-semibold text-slate-800 tracking-wide select-none"
+          className="text-sm font-medium text-ink-heading select-none"
         >
           {label}
         </label>
@@ -38,10 +38,11 @@ export const Input: React.FC<InputProps> = ({
         <input
           id={inputId}
           type={effectiveType}
-          className={`w-full px-4 py-3 text-sm text-slate-900 bg-white border rounded-xl placeholder:text-slate-400 transition-colors focus:outline-none focus:ring-2 focus:ring-primary-600 focus:border-transparent ${
+          aria-invalid={Boolean(error)}
+          className={`w-full h-11 px-3.5 text-base sm:text-sm text-ink-heading bg-app-card border rounded-lg placeholder:text-ink-muted transition-colors duration-150 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary ${
             error
-              ? 'border-red-300 focus:ring-red-500 bg-red-50/20'
-              : 'border-slate-200 hover:border-slate-300'
+              ? 'border-status-error focus:ring-status-error/20 focus:border-status-error'
+              : 'border-app-border hover:border-slate-300'
           } ${showPasswordToggle ? 'pr-11' : ''} ${className}`}
           {...props}
         />
@@ -50,7 +51,7 @@ export const Input: React.FC<InputProps> = ({
           <button
             type="button"
             onClick={() => setShowPassword((prev) => !prev)}
-            className="absolute right-3.5 p-1 text-slate-400 hover:text-slate-600 focus:outline-none focus-visible:text-primary-600 transition-colors"
+            className="absolute right-3 p-1 text-ink-muted hover:text-ink-heading rounded transition-colors duration-150"
             aria-label={showPassword ? 'Hide password' : 'Show password'}
           >
             {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
@@ -59,9 +60,11 @@ export const Input: React.FC<InputProps> = ({
       </div>
 
       {error ? (
-        <p className="text-xs text-red-600 font-medium">{error}</p>
+        <p role="alert" className="text-xs text-status-error font-medium">
+          {error}
+        </p>
       ) : helperText ? (
-        <p className="text-xs text-slate-500">{helperText}</p>
+        <p className="text-xs text-ink-muted">{helperText}</p>
       ) : null}
     </div>
   );

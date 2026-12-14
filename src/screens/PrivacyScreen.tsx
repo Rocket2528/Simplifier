@@ -1,9 +1,9 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Header } from '../components/common/Header';
+import { AppShell } from '../components/common/AppShell';
 import { Button } from '../components/common/Button';
 import { PRIVACY_CLAIMS } from '../lib/constants';
-import { Shield, Clock, Lock, ShieldCheck, Cloud } from 'lucide-react';
+import { ArrowLeft, Clock, Cloud, Lock, Shield, ShieldCheck } from 'lucide-react';
 
 export const PrivacyScreen: React.FC = () => {
   const navigate = useNavigate();
@@ -11,86 +11,75 @@ export const PrivacyScreen: React.FC = () => {
   const getIcon = (iconName: string) => {
     switch (iconName) {
       case 'clock':
-        return <Clock size={20} className="text-primary-600" />;
+        return <Clock size={20} className="text-primary" />;
       case 'lock':
-        return <Lock size={20} className="text-primary-600" />;
+        return <Lock size={20} className="text-primary" />;
       case 'shield':
-        return <ShieldCheck size={20} className="text-primary-600" />;
+        return <ShieldCheck size={20} className="text-primary" />;
       case 'cloud':
-        return <Cloud size={20} className="text-primary-600" />;
+        return <Cloud size={20} className="text-primary" />;
       default:
-        return <Shield size={20} className="text-primary-600" />;
+        return <Shield size={20} className="text-primary" />;
     }
   };
 
   return (
-    <div className="min-h-screen bg-slate-100 flex justify-center py-6 px-4">
-      <div className="w-full bg-white rounded-3xl shadow-xl overflow-hidden border border-slate-200 flex flex-col min-h-screen relative">
-        <Header
-          showBack
-          onBack={() => navigate('/')}
-          rightAction={
-            <div className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary-50 text-primary-600 text-xs font-semibold">
-              <span className="w-1.5 h-1.5 rounded-full bg-primary-600"></span>
-              <span>Protected</span>
-            </div>
-          }
-        />
+    <AppShell>
+      <div className="max-w-[760px] mx-auto space-y-6">
+        <button
+          type="button"
+          onClick={() => navigate(-1)}
+          className="inline-flex items-center gap-1.5 text-sm font-medium text-ink-body hover:text-ink-heading transition-colors duration-150"
+        >
+          <ArrowLeft size={16} />
+          <span>Back</span>
+        </button>
 
-        <div className="p-6 flex-1 flex flex-col justify-between">
-          <div>
-            {/* Top Shield Hero Icon */}
-            <div className="w-12 h-12 rounded-2xl bg-primary-50 text-primary-600 flex items-center justify-center mb-6">
-              <Shield size={24} />
+        <div className="bg-app-card border border-app-border rounded-xl p-6 sm:p-8 space-y-8">
+          <div className="space-y-3">
+            <div className="w-11 h-11 rounded-lg bg-primary-tint text-primary flex items-center justify-center">
+              <Shield size={22} />
             </div>
-
-            <h1 className="text-3xl font-bold text-slate-900 tracking-tight mb-3">
-              Your privacy & data
+            <h1 className="text-[28px] sm:text-[32px] font-bold text-ink-heading tracking-tight">
+              Privacy &amp; Data Protection
             </h1>
-            <p className="text-sm text-slate-600 leading-relaxed mb-8">
-              AI Information Simplifier is built from the ground up to protect your original documents with strict privacy defaults.
+            <p className="text-base text-ink-body leading-relaxed">
+              Simplifier is built to protect your documents with strict zero-retention defaults for AI processing and row-level security for your saved history.
             </p>
-
-            {/* Privacy Claim Rows */}
-            <div className="space-y-6">
-              {PRIVACY_CLAIMS.map((claim) => (
-                <div key={claim.id} className="flex gap-4 items-start">
-                  <div className="w-10 h-10 rounded-full bg-primary-50/80 flex items-center justify-center flex-shrink-0 mt-0.5">
-                    {getIcon(claim.icon)}
-                  </div>
-                  <div className="flex-1">
-                    <h2 className="text-sm font-bold text-slate-900 mb-1">
-                      {claim.title}
-                    </h2>
-                    <p className="text-xs text-slate-600 leading-relaxed mb-1.5">
-                      {claim.description}
-                    </p>
-                    {/* PRD Requirement: Technical enforcement annotation */}
-                    <p className="text-[11px] text-slate-400 font-mono leading-tight">
-                      {claim.enforcement}
-                    </p>
-                  </div>
-                </div>
-              ))}
-            </div>
           </div>
 
-          <div className="pt-8 space-y-4">
-            <Button
-              fullWidth
-              size="lg"
-              onClick={() => navigate('/')}
-            >
-              Back to Workspace
-            </Button>
+          <div className="divide-y divide-app-border">
+            {PRIVACY_CLAIMS.map((claim) => (
+              <div key={claim.id} className="py-5 first:pt-0 last:pb-0 flex gap-4 items-start">
+                <div className="w-10 h-10 rounded-lg bg-primary-tint flex items-center justify-center flex-shrink-0 mt-0.5">
+                  {getIcon(claim.icon)}
+                </div>
+                <div className="space-y-1">
+                  <h2 className="text-base font-semibold text-ink-heading">
+                    {claim.title}
+                  </h2>
+                  <p className="text-sm text-ink-body leading-relaxed">
+                    {claim.description}
+                  </p>
+                  <p className="text-xs text-ink-muted font-mono leading-relaxed">
+                    {claim.enforcement}
+                  </p>
+                </div>
+              </div>
+            ))}
+          </div>
 
-            <div className="flex items-center justify-center gap-1.5 text-xs text-slate-400">
+          <div className="pt-2 space-y-3">
+            <Button fullWidth size="lg" onClick={() => navigate('/workspace')}>
+              Go to Workspace
+            </Button>
+            <div className="flex items-center justify-center gap-1.5 text-xs text-ink-muted">
               <Lock size={12} />
-              <span>Strict confidentiality & zero persistence</span>
+              <span>Protected by Supabase RLS and server-side Edge Functions</span>
             </div>
           </div>
         </div>
       </div>
-    </div>
+    </AppShell>
   );
 };
