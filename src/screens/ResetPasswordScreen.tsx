@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
+import { AuthLayout } from '../components/auth/AuthLayout';
+import { BrandPanel, SimplifierLayersIcon } from '../components/auth/BrandPanel';
 import { Input } from '../components/common/Input';
 import { Button } from '../components/common/Button';
-import { AuthSplitLayout } from '../components/auth/AuthSplitLayout';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 
@@ -46,13 +47,20 @@ export const ResetPasswordScreen: React.FC = () => {
   };
 
   return (
-    <AuthSplitLayout>
+    <AuthLayout brandPanel={<BrandPanel />}>
       <div className="space-y-6">
-        <div className="space-y-2">
-          <h1 className="text-[28px] sm:text-[32px] font-bold text-ink-heading tracking-tight leading-tight">
-            Set new password
-          </h1>
-          <p className="text-base text-ink-body leading-relaxed">
+        <div className="inline-flex items-center gap-2.5">
+          <span className="w-7 h-7 rounded-lg bg-[var(--brand-ink)] text-[var(--brand-yellow)] flex items-center justify-center flex-shrink-0">
+            <SimplifierLayersIcon className="w-4 h-4" />
+          </span>
+          <span className="text-sm font-semibold tracking-tight text-[var(--text)]">
+            Simplifier
+          </span>
+        </div>
+
+        <div className="space-y-1.5">
+          <h2 className="auth-form-heading">Reset password</h2>
+          <p className="text-sm text-[var(--muted)]">
             Choose a new password of at least 8 characters for your account.
           </p>
         </div>
@@ -60,7 +68,8 @@ export const ResetPasswordScreen: React.FC = () => {
         {errorMsg && (
           <div
             role="alert"
-            className="p-3 rounded-lg bg-red-50 border border-status-error/30 text-sm text-status-error"
+            aria-live="polite"
+            className="p-3 rounded-lg border border-status-error text-xs font-medium text-status-error"
           >
             {errorMsg}
           </div>
@@ -92,16 +101,20 @@ export const ResetPasswordScreen: React.FC = () => {
           />
 
           <Button type="submit" fullWidth size="lg" isLoading={isSubmitting}>
-            {isSubmitting ? 'Updating...' : 'Update Password'}
+            {isSubmitting ? 'Updating...' : 'Update password'}
           </Button>
         </form>
 
-        <p className="text-center text-sm text-ink-muted">
-          <Link to="/login" className="font-medium text-primary hover:underline">
-            Back to Log in
-          </Link>
-        </p>
+        <Button
+          type="button"
+          variant="outline"
+          fullWidth
+          size="md"
+          onClick={() => navigate('/login')}
+        >
+          Back to Log in
+        </Button>
       </div>
-    </AuthSplitLayout>
+    </AuthLayout>
   );
 };

@@ -25,10 +25,10 @@ export const BrandPanel: React.FC = () => {
     <section aria-label="Simplifier overview" className="auth-brand-panel">
       {/* Top Brand Logo + Wordmark */}
       <div className="inline-flex items-center gap-2.5 self-start">
-        <span className="w-7 h-7 rounded-lg bg-[var(--auth-ink)] text-[var(--auth-yellow)] flex items-center justify-center flex-shrink-0">
+        <span className="w-7 h-7 rounded-lg bg-[var(--brand-ink)] text-[var(--brand-yellow)] flex items-center justify-center flex-shrink-0">
           <SimplifierLayersIcon className="w-4 h-4" />
         </span>
-        <span className="text-sm font-semibold tracking-tight text-[var(--auth-ink)]">
+        <span className="text-sm font-semibold tracking-tight text-[var(--brand-ink)]">
           Simplifier
         </span>
       </div>
@@ -42,7 +42,7 @@ export const BrandPanel: React.FC = () => {
               plainly.
             </em>
           </h1>
-          <p className="text-[15px] leading-relaxed text-[var(--auth-ink)] max-w-[36ch]">
+          <p className="text-[15px] leading-relaxed text-[var(--brand-ink)] max-w-[36ch]">
             Paste contracts, policies or technical notes. Get a version you can act on, with every fact kept.
           </p>
         </div>
@@ -51,7 +51,7 @@ export const BrandPanel: React.FC = () => {
       </div>
 
       {/* Footer Line */}
-      <p className="auth-brand-footer text-xs text-[var(--auth-ink)] opacity-80">
+      <p className="auth-brand-footer text-xs text-[var(--brand-ink)] opacity-80">
         Your text is never used to train models.
       </p>
     </section>

@@ -15,15 +15,15 @@ export const Chip: React.FC<ChipProps> = ({
   ...props
 }) => {
   const baseStyles =
-    'inline-flex items-center gap-2 rounded-full text-xs font-medium transition-all select-none';
+    'inline-flex items-center gap-2 rounded-full text-xs font-medium transition-colors duration-150 select-none';
 
   const variantStyles = {
     example:
-      'bg-slate-50 hover:bg-slate-100 active:bg-slate-200 text-slate-700 border border-slate-200/80 px-3.5 py-2 shadow-xs cursor-pointer',
+      'bg-app-card hover:bg-brand-yellow hover:border-brand-ink text-ink-heading border-[1.5px] border-app-border px-3.5 py-2 cursor-pointer',
     badge:
-      'bg-primary-50 text-primary-600 border border-primary-100/60 px-3 py-1 text-[11px] font-semibold',
+      'bg-brand-pale text-brand-ink border border-app-border px-3 py-1 text-[11px] font-semibold',
     active:
-      'bg-primary-600 text-white px-3.5 py-1.5 shadow-xs',
+      'bg-brand-yellow text-brand-ink border-[1.5px] border-brand-ink px-3.5 py-2 font-semibold cursor-pointer',
   };
 
   const Component = clickable ? 'button' : 'div';

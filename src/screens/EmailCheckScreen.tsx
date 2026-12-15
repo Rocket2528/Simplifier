@@ -4,6 +4,7 @@ import { AuthLayout } from '../components/auth/AuthLayout';
 import { BrandPanel, SimplifierLayersIcon } from '../components/auth/BrandPanel';
 import { EmailForm } from '../components/auth/EmailForm';
 import { SocialButtons } from '../components/auth/SocialButtons';
+import { Button } from '../components/common/Button';
 import { useAuth } from '../context/AuthContext';
 import { isValidEmail, normalizeEmail } from '../lib/validation';
 
@@ -59,15 +60,17 @@ export const EmailCheckScreen: React.FC = () => {
     }
   };
 
+  const normalizedForLink = normalizeEmail(email);
+
   return (
     <AuthLayout brandPanel={<BrandPanel />}>
       <div className="space-y-6">
         {/* Form Brand Logo */}
         <div className="inline-flex items-center gap-2.5">
-          <span className="w-7 h-7 rounded-lg bg-[var(--auth-card)] border border-[var(--auth-line)] text-[var(--auth-text)] flex items-center justify-center flex-shrink-0">
+          <span className="w-7 h-7 rounded-lg bg-[var(--brand-ink)] text-[var(--brand-yellow)] flex items-center justify-center flex-shrink-0">
             <SimplifierLayersIcon className="w-4 h-4" />
           </span>
-          <span className="text-sm font-semibold tracking-tight text-[var(--auth-text)]">
+          <span className="text-sm font-semibold tracking-tight text-[var(--text)]">
             Simplifier
           </span>
         </div>
@@ -75,7 +78,7 @@ export const EmailCheckScreen: React.FC = () => {
         {/* Heading & One-Line Lead */}
         <div className="space-y-2">
           <h2 className="auth-form-heading">Get started</h2>
-          <p className="text-sm text-[var(--auth-muted)]">
+          <p className="text-sm text-[var(--muted)]">
             Enter your email to sign in or create an account.
           </p>
         </div>
@@ -92,8 +95,40 @@ export const EmailCheckScreen: React.FC = () => {
           isLoading={isChecking}
         />
 
-        {/* Social Auth & Terms */}
-        <SocialButtons onError={(msg) => setLocalError(msg)} />
+        {/* Social Auth */}
+        <SocialButtons onError={(msg) => setLocalError(msg)} showTerms={false} />
+
+        {/* Secondary Create Account CTA */}
+        <div className="space-y-2.5 pt-1">
+          <p className="text-center text-xs text-[var(--muted)]">
+            New to Simplifier?
+          </p>
+          <Button
+            type="button"
+            variant="outline"
+            fullWidth
+            size="md"
+            onClick={() =>
+              navigate('/signup', {
+                state: normalizedForLink ? { email: normalizedForLink } : undefined,
+              })
+            }
+          >
+            Create account
+          </Button>
+        </div>
+
+        <p className="text-center text-xs text-[var(--muted)] leading-relaxed">
+          By continuing you agree to the{' '}
+          <a href="#/privacy" className="underline text-[var(--text)]">
+            Terms
+          </a>{' '}
+          and{' '}
+          <a href="#/privacy" className="underline text-[var(--text)]">
+            Privacy Policy
+          </a>
+          .
+        </p>
       </div>
     </AuthLayout>
   );

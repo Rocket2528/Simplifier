@@ -25,8 +25,8 @@ export const SessionsView: React.FC = () => {
             key={i}
             className="p-4 bg-app-card border border-app-border rounded-xl space-y-2 animate-pulse"
           >
-            <div className="h-4 w-48 bg-slate-200 rounded" />
-            <div className="h-3 w-full bg-slate-200 rounded" />
+            <div className="h-4 w-48 bg-app-border rounded" />
+            <div className="h-3 w-full bg-app-border rounded" />
           </div>
         ))}
       </div>
@@ -35,13 +35,13 @@ export const SessionsView: React.FC = () => {
 
   if (sessions.length === 0) {
     return (
-      <div className="bg-app-card border border-app-border rounded-xl flex flex-col items-center justify-center py-16 px-6 text-center space-y-4">
-        <div className="w-12 h-12 rounded-xl bg-app-bg border border-app-border text-ink-muted flex items-center justify-center">
-          <Clock size={24} />
+      <div className="bg-app-card border-[1.5px] border-app-border rounded-xl flex flex-col items-center justify-center py-16 px-6 text-center space-y-4">
+        <div className="w-12 h-12 rounded-xl bg-brand-yellow text-brand-ink border border-brand-ink flex items-center justify-center">
+          <Clock size={22} />
         </div>
         <div className="space-y-1 max-w-sm">
           <h2 className="text-xl font-semibold text-ink-heading">No Saved History Yet</h2>
-          <p className="text-sm text-ink-body leading-relaxed">
+          <p className="text-sm text-ink-muted leading-relaxed">
             Your simplified explanations will appear here so you can revisit them anytime.
           </p>
         </div>
@@ -84,7 +84,7 @@ export const SessionsView: React.FC = () => {
         {sessions.map((item) => (
           <div
             key={item.id}
-            className="p-4 bg-app-card border border-app-border rounded-xl hover:border-primary/50 transition-colors duration-150 flex items-center justify-between gap-4"
+            className="p-4 bg-app-card border-[1.5px] border-app-border rounded-xl hover:border-brand-ink transition-colors duration-150 flex items-center justify-between gap-4 border-l-4 border-l-brand-yellow"
           >
             <button
               type="button"
@@ -99,12 +99,12 @@ export const SessionsView: React.FC = () => {
                   {item.result.title}
                 </h3>
                 {item.level && (
-                  <span className="text-[11px] font-medium text-primary bg-primary-tint px-2 py-0.5 rounded flex-shrink-0">
+                  <span className="text-[11px] font-semibold bg-brand-yellow text-brand-ink px-2 py-0.5 rounded-full flex-shrink-0">
                     {item.level}
                   </span>
                 )}
               </div>
-              <p className="text-xs text-ink-body truncate">
+              <p className="text-xs text-ink-muted truncate">
                 {item.originalText.slice(0, 110)}
               </p>
               <p className="text-xs text-ink-muted">
@@ -130,7 +130,7 @@ export const SessionsView: React.FC = () => {
                   loadSession(item);
                   navigate('/result');
                 }}
-                className="p-2 text-ink-muted hover:text-primary rounded-lg transition-colors duration-150"
+                className="p-2 text-ink-heading hover:bg-brand-yellow rounded-lg transition-colors duration-150"
                 aria-label={`Open ${item.result.title}`}
               >
                 <ArrowRight size={16} />
@@ -146,12 +146,12 @@ export const SessionsView: React.FC = () => {
 export const HistoryScreen: React.FC = () => {
   return (
     <AppShell>
-      <div className="max-w-[760px] mx-auto space-y-6">
+      <div className="max-w-[780px] mx-auto space-y-6">
         <div className="space-y-1">
-          <h1 className="text-[28px] sm:text-[32px] font-bold text-ink-heading tracking-tight">
+          <h1 className="font-serif text-[34px] sm:text-[42px] font-normal text-ink-heading tracking-tight">
             History
           </h1>
-          <p className="text-base text-ink-body">
+          <p className="text-base text-ink-muted">
             Review or reopen your past plain-English explanations.
           </p>
         </div>

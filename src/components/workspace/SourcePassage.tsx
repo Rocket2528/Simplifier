@@ -22,7 +22,6 @@ export const SourcePassage: React.FC<SourcePassageProps> = ({
   const isTooShort = charCount > 0 && charCount < MIN_CHAR_LIMIT;
   const isEmptyOrWhitespace = !text.trim();
 
-  // Clipboard Paste with graceful fallback
   const handlePaste = async () => {
     setPasteError(null);
     try {
@@ -42,14 +41,13 @@ export const SourcePassage: React.FC<SourcePassageProps> = ({
 
   return (
     <div className="w-full">
-      <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 transition-all focus-within:border-primary-600 focus-within:ring-2 focus-within:ring-primary-100">
-        {/* Card Header */}
+      <div className="bg-app-card rounded-xl border-[1.5px] border-app-border p-4 transition-colors duration-150 focus-within:border-brand-focus">
         <div className="flex items-center justify-between mb-2">
-          <span className="text-xs font-semibold text-slate-700">Source Passage</span>
+          <span className="text-xs font-semibold text-ink-heading">Source Passage</span>
           <button
             type="button"
             onClick={handlePaste}
-            className="inline-flex items-center gap-1 text-xs font-semibold text-primary-600 hover:text-primary-700 active:text-primary-800 transition-colors py-0.5 px-1.5 rounded hover:bg-primary-50 focus-visible:outline-primary-600"
+            className="inline-flex items-center gap-1 text-xs font-semibold text-ink-heading hover:bg-brand-yellow py-1 px-2 rounded-lg transition-colors duration-150"
             aria-label="Paste from clipboard"
           >
             <Clipboard size={14} />
@@ -57,24 +55,21 @@ export const SourcePassage: React.FC<SourcePassageProps> = ({
           </button>
         </div>
 
-        {/* Textarea */}
         <textarea
           value={text}
           onChange={(e) => onChange(e.target.value)}
           placeholder="Paste text here to simplify..."
           rows={7}
-          className="w-full p-0 resize-none border-0 text-sm text-slate-800 placeholder:text-slate-400 focus:ring-0 focus:outline-none leading-relaxed"
+          className="w-full p-0 resize-none border-0 text-sm text-ink-heading bg-app-card placeholder:text-ink-muted focus:ring-0 focus:outline-none leading-relaxed"
           disabled={disabled}
           aria-label="Source passage text to simplify"
         />
 
-        {/* Divider */}
-        <div className="border-t border-slate-100 my-3" />
+        <div className="border-t border-app-border my-3" />
 
-        {/* Card Footer */}
         <div className="flex items-center justify-between">
           <div className="text-xs font-medium">
-            <span className={isOverLimit ? 'text-red-600 font-bold' : 'text-slate-400'}>
+            <span className={isOverLimit ? 'text-status-error font-bold' : 'text-ink-muted'}>
               {charCount.toLocaleString()} / {MAX_CHAR_LIMIT.toLocaleString()}
             </span>
           </div>
@@ -83,10 +78,10 @@ export const SourcePassage: React.FC<SourcePassageProps> = ({
             type="button"
             onClick={onSubmit}
             disabled={isEmptyOrWhitespace || disabled}
-            className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-semibold transition-all ${
+            className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-semibold transition-all duration-150 ${
               isEmptyOrWhitespace || disabled
-                ? 'bg-slate-100 text-slate-400 cursor-not-allowed'
-                : 'bg-primary-600 hover:bg-primary-700 text-white shadow-sm active:scale-95 cursor-pointer'
+                ? 'bg-app-bg border border-app-border text-ink-muted cursor-not-allowed'
+                : 'bg-action-bg text-action-text hover:-translate-y-px cursor-pointer'
             }`}
             aria-label="Simplify text"
           >
@@ -96,16 +91,15 @@ export const SourcePassage: React.FC<SourcePassageProps> = ({
         </div>
       </div>
 
-      {/* Inline Validation Hints */}
       {pasteError && (
-        <p className="mt-2 text-xs text-amber-600 flex items-center gap-1">
+        <p className="mt-2 text-xs text-status-warning flex items-center gap-1">
           <AlertCircle size={13} />
           <span>{pasteError}</span>
         </p>
       )}
 
       {isTooShort && (
-        <p className="mt-2 text-xs text-amber-600 flex items-center gap-1">
+        <p className="mt-2 text-xs text-status-warning flex items-center gap-1">
           <AlertCircle size={13} />
           <span>Needs more context (minimum {MIN_CHAR_LIMIT} characters).</span>
         </p>

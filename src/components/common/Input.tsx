@@ -28,7 +28,7 @@ export const Input: React.FC<InputProps> = ({
       {label && (
         <label
           htmlFor={inputId}
-          className="text-sm font-medium text-ink-heading select-none"
+          className="text-xs font-semibold text-ink-heading select-none"
         >
           {label}
         </label>
@@ -39,10 +39,10 @@ export const Input: React.FC<InputProps> = ({
           id={inputId}
           type={effectiveType}
           aria-invalid={Boolean(error)}
-          className={`w-full h-11 px-3.5 text-base sm:text-sm text-ink-heading bg-app-card border rounded-lg placeholder:text-ink-muted transition-colors duration-150 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary ${
+          className={`w-full h-12 px-3.5 text-sm text-ink-heading bg-app-card border-[1.5px] rounded-lg placeholder:text-ink-muted transition-colors duration-150 focus:outline-none focus:border-brand-focus ${
             error
-              ? 'border-status-error focus:ring-status-error/20 focus:border-status-error'
-              : 'border-app-border hover:border-slate-300'
+              ? 'border-status-error focus:border-status-error'
+              : 'border-app-border hover:border-ink-muted'
           } ${showPasswordToggle ? 'pr-11' : ''} ${className}`}
           {...props}
         />

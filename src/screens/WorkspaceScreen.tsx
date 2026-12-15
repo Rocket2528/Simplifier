@@ -2,11 +2,12 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { AppShell } from '../components/common/AppShell';
 import { Button } from '../components/common/Button';
+import { ExampleChips } from '../components/workspace/ExampleChips';
 import { useSimplifier } from '../context/SimplifierContext';
 import { useToast } from '../context/ToastContext';
 import { EXAMPLE_SNIPPETS, MAX_CHAR_LIMIT, MIN_CHAR_LIMIT } from '../lib/constants';
 import { ReadingLevel, SimplificationResult } from '../types/simplification';
-import { AlertCircle, Copy, ExternalLink, RotateCcw, Upload } from 'lucide-react';
+import { AlertCircle, Clipboard, Copy, ExternalLink, RotateCcw, Upload } from 'lucide-react';
 
 const DEFAULT_SAMPLE_TEXT = EXAMPLE_SNIPPETS[0].text;
 const MAX_UPLOAD_BYTES = 512 * 1024; // 512 KB
@@ -61,7 +62,7 @@ function highlightKeyTerms(content: string, extraTerms: string[]): React.ReactNo
       return (
         <mark
           key={idx}
-          className="bg-primary-tint text-primary px-1 py-0.5 rounded font-medium"
+          className="bg-brand-yellow text-brand-ink px-1 py-0.5 rounded font-medium"
         >
           {part}
         </mark>
@@ -98,7 +99,6 @@ export const WorkspaceScreen: React.FC = () => {
   const [validationError, setValidationError] = useState<string | null>(null);
   const [checkedItems, setCheckedItems] = useState<Record<number, boolean>>({});
 
-  // Pre-fill one realistic sample on initial load
   useEffect(() => {
     if (!hasInitializedSample && !text.trim() && !result) {
       setText(DEFAULT_SAMPLE_TEXT);
@@ -125,6 +125,23 @@ export const WorkspaceScreen: React.FC = () => {
     if (stepActions.length > 0) return stepActions;
     return [activeResult.intro];
   }, [activeResult]);
+
+  const handlePasteClipboard = async () => {
+    setValidationError(null);
+    try {
+      if (navigator.clipboard && navigator.clipboard.readText) {
+        const clip = await navigator.clipboard.readText();
+        if (clip) {
+          setText(clip);
+          showToast('Pasted from clipboard.', 'success');
+          return;
+        }
+      }
+      throw new Error('Clipboard unavailable');
+    } catch {
+      showToast('Clipboard access blocked. Paste directly into the box.', 'error');
+    }
+  };
 
   const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -211,30 +228,32 @@ export const WorkspaceScreen: React.FC = () => {
     setCheckedItems((prev) => ({ ...prev, [index]: !prev[index] }));
   };
 
+  const isDisabledInput = text.trim().length < MIN_CHAR_LIMIT;
+
   return (
     <AppShell>
-      <div className="max-w-[760px] mx-auto space-y-8">
-        {/* Heading & Input Form */}
+      <div className="max-w-[780px] mx-auto space-y-8">
         <section className="space-y-4">
           <div className="space-y-1.5">
-            <h1 className="text-[28px] sm:text-[32px] font-bold tracking-tight text-ink-heading leading-tight">
-              Paste something confusing. Get it in plain words.
+            <h1 className="font-serif text-[34px] sm:text-[42px] font-normal tracking-tight text-ink-heading leading-[1.08]">
+              Make complex text clear
             </h1>
-            <p className="text-base text-ink-body">
-              Paste text directly or upload a plain-text document to translate jargon while preserving key dates and numbers.
+            <p className="text-sm sm:text-base text-ink-muted">
+              Paste contracts, medical notes, or bank letters and get plain words with every key fact kept.
             </p>
           </div>
 
           <form onSubmit={handleSimplifyClick} className="space-y-4" noValidate>
-            <div className="bg-app-card border border-app-border rounded-xl overflow-hidden focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/15 transition-colors duration-150">
+            {/* Source Passage Card */}
+            <div className="bg-app-card border-[1.5px] border-app-border rounded-xl overflow-hidden focus-within:border-brand-focus transition-colors duration-150">
               <div className="flex items-center justify-between px-4 py-2.5 border-b border-app-border bg-app-bg">
                 <label
                   htmlFor="source-passage-input"
-                  className="text-sm font-medium text-ink-heading"
+                  className="text-xs font-semibold text-ink-heading uppercase tracking-wider"
                 >
-                  Original text
+                  Source Passage
                 </label>
-                <div className="flex items-center gap-3">
+                <div className="flex items-center gap-2">
                   <input
                     ref={fileInputRef}
                     type="file"
@@ -245,12 +264,21 @@ export const WorkspaceScreen: React.FC = () => {
                   />
                   <button
                     type="button"
+                    onClick={handlePasteClipboard}
+                    disabled={isLoading}
+                    className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold text-ink-heading hover:bg-brand-yellow hover:text-brand-ink transition-colors duration-150 disabled:opacity-50"
+                  >
+                    <Clipboard size={13} />
+                    <span>Paste</span>
+                  </button>
+                  <button
+                    type="button"
                     onClick={() => fileInputRef.current?.click()}
                     disabled={isLoading}
-                    className="inline-flex items-center gap-1.5 text-xs font-medium text-primary hover:underline disabled:opacity-50"
+                    className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold text-ink-heading hover:bg-brand-yellow hover:text-brand-ink transition-colors duration-150 disabled:opacity-50"
                   >
-                    <Upload size={14} />
-                    <span>Upload file</span>
+                    <Upload size={13} />
+                    <span>Upload</span>
                   </button>
                   {text.length > 0 && (
                     <button
@@ -260,7 +288,7 @@ export const WorkspaceScreen: React.FC = () => {
                         setValidationError(null);
                       }}
                       disabled={isLoading}
-                      className="text-xs font-medium text-ink-muted hover:text-ink-heading transition-colors duration-150"
+                      className="px-2 py-1 rounded-lg text-xs font-medium text-ink-muted hover:text-ink-heading transition-colors duration-150"
                     >
                       Clear
                     </button>
@@ -279,7 +307,7 @@ export const WorkspaceScreen: React.FC = () => {
                 placeholder="Paste a contract, medical report, bank letter or policy…"
                 rows={6}
                 disabled={isLoading}
-                className="w-full p-4 text-base sm:text-sm leading-relaxed text-ink-heading bg-app-card placeholder:text-ink-muted resize-y focus:outline-none"
+                className="w-full p-4 text-sm leading-relaxed text-ink-heading bg-app-card placeholder:text-ink-muted resize-y focus:outline-none"
               />
 
               <div className="flex items-center justify-between px-4 py-2 border-t border-app-border text-xs">
@@ -299,7 +327,7 @@ export const WorkspaceScreen: React.FC = () => {
             </div>
 
             {validationError && (
-              <p role="alert" className="text-sm text-status-error flex items-center gap-1.5">
+              <p role="alert" className="text-sm text-status-error flex items-center gap-1.5 font-medium">
                 <AlertCircle size={15} />
                 <span>{validationError}</span>
               </p>
@@ -308,34 +336,32 @@ export const WorkspaceScreen: React.FC = () => {
             {errorCode && (
               <div
                 role="alert"
-                className="p-4 rounded-xl border border-status-error/30 bg-red-50 text-sm text-status-error flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                className="p-4 rounded-xl border-[1.5px] border-status-error bg-app-card text-sm text-status-error flex flex-col sm:flex-row sm:items-center justify-between gap-3"
               >
                 <div className="flex items-start gap-2">
                   <AlertCircle size={16} className="flex-shrink-0 mt-0.5" />
                   <span>{errorMessage || 'Unable to simplify this passage right now.'}</span>
                 </div>
-                <div className="flex items-center gap-2 flex-shrink-0">
-                  <Button
-                    type="button"
-                    size="sm"
-                    variant="outline"
-                    onClick={() => retryCurrent()}
-                    leftIcon={<RotateCcw size={14} />}
-                  >
-                    Try again
-                  </Button>
-                </div>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  onClick={() => retryCurrent()}
+                  leftIcon={<RotateCcw size={14} />}
+                >
+                  Try again
+                </Button>
               </div>
             )}
 
-            {/* Controls: Reading Level + Simplify Button */}
+            {/* Reading Level Switcher & Simplify Button */}
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
               <div
                 role="group"
                 aria-label="Simplification level"
-                className="inline-flex rounded-lg border border-app-border bg-app-card p-1 self-start"
+                className="inline-flex rounded-full border-[1.5px] border-app-border bg-app-card p-1 self-start gap-1"
               >
-                {(['Simple', 'Detailed', 'Beginner'] as ReadingLevel[]).map((option) => {
+                {(['Simple', 'Standard', 'Detailed'] as ReadingLevel[]).map((option) => {
                   const active = level === option;
                   return (
                     <button
@@ -344,10 +370,10 @@ export const WorkspaceScreen: React.FC = () => {
                       onClick={() => setLevel(option)}
                       aria-pressed={active}
                       disabled={isLoading}
-                      className={`px-3.5 h-9 text-sm font-medium rounded-md transition-colors duration-150 ${
+                      className={`px-3.5 py-1.5 text-xs font-semibold rounded-full transition-colors duration-150 ${
                         active
-                          ? 'bg-primary text-white'
-                          : 'text-ink-body hover:text-ink-heading'
+                          ? 'bg-brand-yellow text-brand-ink'
+                          : 'text-ink-muted hover:text-ink-heading'
                       }`}
                     >
                       {option}
@@ -361,35 +387,42 @@ export const WorkspaceScreen: React.FC = () => {
                 variant="primary"
                 size="md"
                 isLoading={isLoading}
-                disabled={isLoading}
+                disabled={isLoading || isDisabledInput}
               >
                 {isLoading ? 'Simplifying...' : 'Simplify'}
               </Button>
             </div>
           </form>
+
+          {/* Example Chips */}
+          <ExampleChips
+            selectedText={text}
+            onSelectExample={(exampleText) => {
+              setText(exampleText);
+              setValidationError(null);
+            }}
+          />
         </section>
 
-        {/* Results Section (Skeleton while loading, Two-Column Comparison when ready) */}
+        {/* Results Comparison */}
         <section aria-label="Simplification results" className="space-y-4">
           {isLoading ? (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4" aria-busy="true">
-              <div className="bg-app-card border border-app-border rounded-xl p-5 space-y-3 animate-pulse">
-                <div className="h-3 w-20 bg-slate-200 rounded" />
-                <div className="h-3 w-full bg-slate-200 rounded" />
-                <div className="h-3 w-5/6 bg-slate-200 rounded" />
-                <div className="h-3 w-4/6 bg-slate-200 rounded" />
+              <div className="bg-brand-pale border border-app-border rounded-xl p-5 space-y-3 animate-pulse">
+                <div className="h-3 w-20 bg-app-border rounded" />
+                <div className="h-3 w-full bg-app-border rounded" />
+                <div className="h-3 w-5/6 bg-app-border rounded" />
               </div>
               <div className="bg-app-card border border-app-border rounded-xl p-5 space-y-3 animate-pulse">
-                <div className="h-3 w-24 bg-slate-200 rounded" />
-                <div className="h-3 w-full bg-slate-200 rounded" />
-                <div className="h-3 w-11/12 bg-slate-200 rounded" />
-                <div className="h-3 w-3/4 bg-slate-200 rounded" />
+                <div className="h-3 w-24 bg-app-border rounded" />
+                <div className="h-3 w-full bg-app-border rounded" />
+                <div className="h-3 w-3/4 bg-app-border rounded" />
               </div>
             </div>
           ) : (
             <>
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <h2 className="text-xl font-semibold text-ink-heading">
+                <h2 className="font-serif text-2xl text-ink-heading">
                   {activeResult.title}
                 </h2>
                 <div className="flex items-center gap-2">
@@ -415,31 +448,31 @@ export const WorkspaceScreen: React.FC = () => {
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div className="bg-app-card border border-app-border rounded-xl p-5">
-                  <h3 className="text-xs font-semibold uppercase tracking-wider text-ink-muted mb-3">
+                <div className="bg-app-card border-[1.5px] border-app-border rounded-xl p-5">
+                  <h3 className="text-[11px] font-semibold uppercase tracking-wider text-ink-muted mb-3">
                     Original
                   </h3>
-                  <p className="text-sm leading-relaxed text-ink-body whitespace-pre-wrap">
+                  <p className="text-sm leading-relaxed text-ink-heading whitespace-pre-wrap">
                     {highlightKeyTerms(activeOriginalText, keyTerms)}
                   </p>
                 </div>
 
-                <div className="bg-app-card border border-app-border rounded-xl p-5">
-                  <div className="flex items-center justify-between mb-3">
-                    <h3 className="text-xs font-semibold uppercase tracking-wider text-ink-muted">
-                      Simplified
+                <div className="bg-[var(--after-bg)] text-[var(--after-text)] border-[1.5px] border-[var(--after-border)] rounded-xl p-5 space-y-3">
+                  <div className="flex items-center justify-between">
+                    <h3 className="text-[11px] font-semibold uppercase tracking-wider text-[var(--after-muted)]">
+                      Simplified · {level}
                     </h3>
-                    <span className="text-xs font-medium text-primary border border-primary/20 bg-primary-tint px-2 py-0.5 rounded">
+                    <span className="text-[11px] font-semibold bg-brand-yellow text-brand-ink px-2 py-0.5 rounded-full">
                       {level}
                     </span>
                   </div>
 
                   {level === 'Simple' && (
-                    <div className="space-y-3 text-sm leading-relaxed text-ink-heading">
+                    <div className="space-y-3 text-sm leading-relaxed">
                       <p>{highlightKeyTerms(activeResult.intro, keyTerms)}</p>
-                      <ul className="space-y-2 list-disc pl-4 text-ink-body">
+                      <ul className="space-y-2 list-disc pl-4 text-[var(--after-muted)]">
                         {activeResult.steps.map((step, idx) => (
-                          <li key={idx}>
+                          <li key={idx} className="text-[var(--after-text)]">
                             {highlightKeyTerms(stripMarkdownBold(step.body), keyTerms)}
                           </li>
                         ))}
@@ -447,38 +480,35 @@ export const WorkspaceScreen: React.FC = () => {
                     </div>
                   )}
 
-                  {level === 'Detailed' && (
-                    <div className="space-y-3 text-sm leading-relaxed text-ink-heading">
-                      <p className="font-medium">
-                        {highlightKeyTerms(activeResult.intro, keyTerms)}
-                      </p>
-                      <div className="space-y-2.5 pt-2 border-t border-app-border">
+                  {(level === 'Standard' || level === 'Beginner') && (
+                    <div className="space-y-3 text-sm leading-relaxed">
+                      <p>{highlightKeyTerms(activeResult.intro, keyTerms)}</p>
+                      <div className="space-y-2 pt-2 border-t border-[var(--after-border)]">
                         {activeResult.steps.map((step, idx) => (
-                          <div key={idx}>
-                            <div className="text-xs font-semibold text-ink-heading">
-                              {step.title}
-                            </div>
-                            <p className="text-ink-body">
-                              {highlightKeyTerms(stripMarkdownBold(step.body), keyTerms)}
-                            </p>
-                          </div>
+                          <p key={idx}>
+                            <span className="font-semibold text-brand-yellow">{step.title}: </span>
+                            {highlightKeyTerms(stripMarkdownBold(step.body), keyTerms)}
+                          </p>
                         ))}
                       </div>
                     </div>
                   )}
 
-                  {level === 'Beginner' && (
-                    <div className="space-y-3 text-sm leading-relaxed text-ink-heading">
-                      <p>
-                        <span className="font-medium">In everyday words: </span>
+                  {level === 'Detailed' && (
+                    <div className="space-y-3 text-sm leading-relaxed">
+                      <p className="font-medium">
                         {highlightKeyTerms(activeResult.intro, keyTerms)}
                       </p>
-                      <div className="space-y-2 pt-2 border-t border-app-border">
+                      <div className="space-y-2.5 pt-2 border-t border-[var(--after-border)]">
                         {activeResult.steps.map((step, idx) => (
-                          <p key={idx} className="text-ink-body">
-                            <span className="font-medium text-ink-heading">{step.title}: </span>
-                            {highlightKeyTerms(stripMarkdownBold(step.body), keyTerms)}
-                          </p>
+                          <div key={idx}>
+                            <div className="text-xs font-semibold text-brand-yellow">
+                              {step.title}
+                            </div>
+                            <p>
+                              {highlightKeyTerms(stripMarkdownBold(step.body), keyTerms)}
+                            </p>
+                          </div>
                         ))}
                       </div>
                     </div>
@@ -487,19 +517,19 @@ export const WorkspaceScreen: React.FC = () => {
               </div>
 
               {/* Action Checklist */}
-              <div className="bg-app-card border border-app-border rounded-xl p-5">
+              <div className="bg-app-card border-[1.5px] border-app-border rounded-xl p-5">
                 <h3 className="text-sm font-semibold text-ink-heading mb-3">
                   What you need to do
                 </h3>
                 <ul className="space-y-2.5">
                   {checklistItems.map((item, idx) => (
-                    <li key={idx} className="flex items-start gap-2.5 text-sm text-ink-body">
+                    <li key={idx} className="flex items-start gap-2.5 text-sm text-ink-heading">
                       <input
                         type="checkbox"
                         id={`todo-${idx}`}
                         checked={Boolean(checkedItems[idx])}
                         onChange={() => toggleCheck(idx)}
-                        className="mt-1 h-4 w-4 rounded border-app-border text-primary focus:ring-primary cursor-pointer"
+                        className="mt-1 h-4 w-4 rounded border-app-border accent-[var(--brand-ink)] cursor-pointer"
                       />
                       <label
                         htmlFor={`todo-${idx}`}

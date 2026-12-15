@@ -5,40 +5,39 @@ export default {
   theme: {
     extend: {
       colors: {
-        primary: {
-          DEFAULT: 'var(--color-primary)',
-          hover: 'var(--color-primary-hover)',
-          tint: 'var(--color-primary-tint)',
-          50: '#EFF6FF',
-          100: '#DBEAFE',
-          200: '#BFDBFE',
-          500: '#3B82F6',
-          600: 'var(--color-primary)',
-          700: 'var(--color-primary-hover)',
-          800: '#1E40AF',
+        brand: {
+          yellow: 'var(--brand-yellow)',
+          pale: 'var(--brand-yellow-pale)',
+          cream: 'var(--brand-cream)',
+          ink: 'var(--brand-ink)',
+          focus: 'var(--brand-focus)',
         },
         app: {
-          bg: 'var(--color-bg)',
-          card: 'var(--color-card)',
-          border: 'var(--color-border)',
-          navy: 'var(--color-brand-navy)',
+          bg: 'var(--bg)',
+          card: 'var(--card)',
+          border: 'var(--line)',
         },
         ink: {
-          heading: 'var(--color-text-heading)',
-          body: 'var(--color-text-body)',
-          muted: 'var(--color-text-muted)',
+          heading: 'var(--text)',
+          body: 'var(--text)',
+          muted: 'var(--muted)',
+        },
+        action: {
+          bg: 'var(--btn-bg)',
+          text: 'var(--btn-text)',
         },
         status: {
-          success: 'var(--color-success)',
-          warning: 'var(--color-warning)',
-          error: 'var(--color-error)',
+          success: 'var(--brand-success)',
+          warning: 'var(--brand-warning)',
+          error: 'var(--brand-error)',
         },
       },
       borderRadius: {
-        lg: '8px',
-        xl: '12px',
+        lg: '12px',
+        xl: '14px',
       },
       fontFamily: {
+        serif: ['"Instrument Serif"', 'Georgia', '"Times New Roman"', 'serif'],
         sans: [
           'Inter',
           '-apple-system',

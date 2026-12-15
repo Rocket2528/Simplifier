@@ -1,28 +1,12 @@
 import React from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
-import { History, LogOut, Shield, User } from 'lucide-react';
+import { SimplifierLayersIcon } from '../auth/BrandPanel';
+import { History, LogOut, Shield, Sparkles, User } from 'lucide-react';
 
 export interface AppShellProps {
   children: React.ReactNode;
 }
-
-export const SimplifierLogo: React.FC<{ className?: string }> = ({ className = 'w-5 h-5' }) => (
-  <svg
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="2"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-    className={className}
-    aria-hidden="true"
-  >
-    <path d="M12 2L2 7l10 5 10-5-10-5z" />
-    <path d="M2 17l10 5 10-5" />
-    <path d="M2 12l10 5 10-5" />
-  </svg>
-);
 
 export const AppShell: React.FC<AppShellProps> = ({ children }) => {
   const { user, isAnonymous, signOut } = useAuth();
@@ -38,63 +22,78 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
 
   const navLinkClass = (path: string) => {
     const active = location.pathname === path;
-    return `inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-sm font-medium transition-colors duration-150 ${
+    return `inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-sm font-medium transition-colors duration-150 ${
       active
-        ? 'bg-primary-tint text-primary'
-        : 'text-ink-body hover:text-ink-heading hover:bg-slate-100'
+        ? 'bg-brand-yellow text-brand-ink font-semibold'
+        : 'text-ink-heading hover:bg-brand-pale'
+    }`;
+  };
+
+  const mobileNavClass = (path: string) => {
+    const active = location.pathname === path;
+    return `flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-medium transition-colors duration-150 ${
+      active
+        ? 'bg-brand-yellow text-brand-ink font-semibold'
+        : 'text-ink-muted hover:text-ink-heading'
     }`;
   };
 
   return (
-    <div className="min-h-screen bg-app-bg text-ink-body font-sans flex flex-col">
+    <div className="min-h-screen bg-app-bg text-ink-heading font-sans flex flex-col pb-16 sm:pb-0">
       {/* Top Navbar */}
       <header className="bg-app-card border-b border-app-border sticky top-0 z-30">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
           <Link
             to={isSignedIn ? '/workspace' : '/'}
-            className="inline-flex items-center gap-2 text-ink-heading font-semibold text-base tracking-tight flex-shrink-0"
+            className="inline-flex items-center gap-2.5 text-ink-heading font-semibold text-base tracking-tight flex-shrink-0"
           >
-            <span className="w-8 h-8 rounded-lg bg-primary-tint text-primary flex items-center justify-center">
-              <SimplifierLogo className="w-4 h-4" />
+            <span className="w-7 h-7 rounded-lg bg-[var(--brand-ink)] text-[var(--brand-yellow)] flex items-center justify-center">
+              <SimplifierLayersIcon className="w-4 h-4" />
             </span>
             <span>Simplifier</span>
           </Link>
 
-          <nav aria-label="Main navigation" className="flex items-center gap-1 sm:gap-2 overflow-x-auto">
+          <nav aria-label="Main navigation" className="hidden sm:flex items-center gap-1.5">
+            <Link to="/workspace" className={navLinkClass('/workspace')}>
+              <Sparkles size={15} />
+              <span>Simplify</span>
+            </Link>
             <Link to="/history" className={navLinkClass('/history')}>
-              <History size={16} />
+              <History size={15} />
               <span>History</span>
             </Link>
             <Link to="/privacy" className={navLinkClass('/privacy')}>
-              <Shield size={16} />
+              <Shield size={15} />
               <span>Privacy</span>
             </Link>
+          </nav>
 
+          <div className="flex items-center gap-2">
             {isSignedIn ? (
-              <div className="flex items-center gap-2 pl-2 ml-1 border-l border-app-border">
-                <span className="hidden md:inline-flex items-center gap-1.5 text-xs text-ink-muted max-w-[160px] truncate">
-                  <User size={14} />
+              <div className="flex items-center gap-2">
+                <span className="hidden md:inline-flex items-center gap-1.5 text-xs text-ink-muted max-w-[160px] truncate px-2.5 py-1 rounded-full bg-app-bg border border-app-border">
+                  <User size={13} />
                   <span className="truncate">{user?.email}</span>
                 </span>
                 <button
                   type="button"
                   onClick={handleSignOut}
-                  className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-sm font-medium text-ink-body hover:text-status-error hover:bg-red-50 transition-colors duration-150"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium text-ink-heading border border-app-border hover:bg-brand-pale transition-colors duration-150"
                   aria-label="Log out"
                 >
-                  <LogOut size={16} />
-                  <span className="hidden sm:inline">Log out</span>
+                  <LogOut size={15} />
+                  <span>Account</span>
                 </button>
               </div>
             ) : (
               <Link
                 to="/auth"
-                className="ml-1 inline-flex items-center px-3 py-1.5 rounded-lg text-sm font-medium bg-primary text-white hover:bg-primary-hover transition-colors duration-150"
+                className="inline-flex items-center px-3.5 py-1.5 rounded-lg text-sm font-semibold bg-action-bg text-action-text transition-colors duration-150"
               >
                 Log in
               </Link>
             )}
-          </nav>
+          </div>
         </div>
       </header>
 
@@ -103,23 +102,44 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
         {children}
       </main>
 
-      {/* Footer */}
+      {/* Desktop Footer */}
       <footer className="border-t border-app-border bg-app-card mt-auto">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-ink-muted">
-          <span>Simplifier — Clarity without losing meaning.</span>
+          <span>Simplifier — Say it plainly.</span>
           <div className="flex items-center gap-4">
-            <Link to="/workspace" className="hover:text-ink-heading transition-colors duration-150">
+            <Link to="/workspace" className="hover:text-ink-heading underline">
               Workspace
             </Link>
-            <Link to="/history" className="hover:text-ink-heading transition-colors duration-150">
+            <Link to="/history" className="hover:text-ink-heading underline">
               History
             </Link>
-            <Link to="/privacy" className="hover:text-ink-heading transition-colors duration-150">
-              Privacy Notice
+            <Link to="/privacy" className="hover:text-ink-heading underline">
+              Privacy
             </Link>
           </div>
         </div>
       </footer>
+
+      {/* Mobile Bottom Nav */}
+      <nav
+        aria-label="Mobile navigation"
+        className="sm:hidden fixed bottom-0 left-0 right-0 z-30 bg-app-card border-t border-app-border px-4 py-2"
+      >
+        <div className="flex items-center justify-around">
+          <Link to="/workspace" className={mobileNavClass('/workspace')}>
+            <Sparkles size={16} />
+            <span>Simplify</span>
+          </Link>
+          <Link to="/history" className={mobileNavClass('/history')}>
+            <History size={16} />
+            <span>History</span>
+          </Link>
+          <Link to="/privacy" className={mobileNavClass('/privacy')}>
+            <Shield size={16} />
+            <span>Privacy</span>
+          </Link>
+        </div>
+      </nav>
     </div>
   );
 };

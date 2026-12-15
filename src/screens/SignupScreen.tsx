@@ -1,9 +1,10 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { AuthLayout } from '../components/auth/AuthLayout';
+import { BrandPanel, SimplifierLayersIcon } from '../components/auth/BrandPanel';
+import { SocialButtons } from '../components/auth/SocialButtons';
 import { Input } from '../components/common/Input';
 import { Button } from '../components/common/Button';
-import { AuthSplitLayout } from '../components/auth/AuthSplitLayout';
-import { SocialAuthButtons } from '../components/auth/SocialAuthButtons';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { isValidEmail, normalizeEmail } from '../lib/validation';
@@ -70,7 +71,7 @@ export const SignupScreen: React.FC = () => {
 
     const normalized = normalizeEmail(email);
     if (!isValidEmail(normalized)) {
-      setLocalError('Please enter a valid email address.');
+      setLocalError('Enter a valid email address.');
       return;
     }
 
@@ -109,14 +110,14 @@ export const SignupScreen: React.FC = () => {
 
   if (needsConfirmation) {
     return (
-      <AuthSplitLayout>
+      <AuthLayout brandPanel={<BrandPanel />}>
         <div className="text-center space-y-6 py-4">
-          <div className="w-12 h-12 rounded-xl bg-green-50 text-status-success flex items-center justify-center mx-auto">
-            <CheckCircle2 size={28} />
+          <div className="w-12 h-12 rounded-xl bg-brand-pale text-brand-ink flex items-center justify-center mx-auto border border-app-border">
+            <CheckCircle2 size={26} />
           </div>
           <div className="space-y-2">
-            <h1 className="text-[28px] font-bold text-ink-heading">Check your email</h1>
-            <p className="text-base text-ink-body leading-relaxed">
+            <h2 className="auth-form-heading">Check your email</h2>
+            <p className="text-sm text-ink-muted leading-relaxed">
               We sent a confirmation link to{' '}
               <span className="font-semibold text-ink-heading">{email}</span>. Click it to activate your account.
             </p>
@@ -124,23 +125,35 @@ export const SignupScreen: React.FC = () => {
           <Button
             fullWidth
             size="lg"
-            onClick={() => navigate('/login', { state: { email: normalizedForLink, fromEmailCheck: true } })}
+            onClick={() =>
+              navigate('/login', {
+                state: { email: normalizedForLink, fromEmailCheck: true },
+              })
+            }
           >
-            Return to Log In
+            Return to Log in
           </Button>
         </div>
-      </AuthSplitLayout>
+      </AuthLayout>
     );
   }
 
   return (
-    <AuthSplitLayout>
-      <div className="space-y-6">
-        <div className="space-y-2">
-          <h1 className="text-[28px] sm:text-[32px] font-bold text-ink-heading tracking-tight leading-tight">
-            Create account
-          </h1>
-          <p className="text-base text-ink-body leading-relaxed">
+    <AuthLayout brandPanel={<BrandPanel />}>
+      <div className="space-y-5">
+        {/* Form Brand Logo */}
+        <div className="inline-flex items-center gap-2.5">
+          <span className="w-7 h-7 rounded-lg bg-[var(--brand-ink)] text-[var(--brand-yellow)] flex items-center justify-center flex-shrink-0">
+            <SimplifierLayersIcon className="w-4 h-4" />
+          </span>
+          <span className="text-sm font-semibold tracking-tight text-[var(--text)]">
+            Simplifier
+          </span>
+        </div>
+
+        <div className="space-y-1.5">
+          <h2 className="auth-form-heading">Create account</h2>
+          <p className="text-sm text-[var(--muted)]">
             Register to simplify documents and save your history securely.
           </p>
         </div>
@@ -148,10 +161,10 @@ export const SignupScreen: React.FC = () => {
         {fromEmailCheck && email && (
           <div
             role="status"
-            className="p-3 rounded-lg bg-primary-tint border border-primary/20 text-xs text-ink-heading flex items-center justify-between gap-2"
+            className="p-3 rounded-lg bg-brand-pale border border-app-border text-xs text-ink-heading flex items-center justify-between gap-2"
           >
             <div className="flex items-center gap-2 min-w-0">
-              <UserPlus size={15} className="text-primary flex-shrink-0" />
+              <UserPlus size={15} className="text-ink-heading flex-shrink-0" />
               <span className="truncate">
                 New account for <strong>{email}</strong>
               </span>
@@ -159,7 +172,7 @@ export const SignupScreen: React.FC = () => {
             <Link
               to="/auth"
               state={{ email: normalizedForLink }}
-              className="font-semibold text-primary hover:underline whitespace-nowrap"
+              className="font-semibold text-ink-heading underline whitespace-nowrap"
             >
               Change
             </Link>
@@ -169,7 +182,8 @@ export const SignupScreen: React.FC = () => {
         {(localError || authError) && (
           <div
             role="alert"
-            className="p-3 rounded-lg bg-red-50 border border-status-error/30 text-sm text-status-error space-y-1.5"
+            aria-live="polite"
+            className="p-3 rounded-lg border border-status-error text-xs font-medium text-status-error space-y-1.5"
           >
             <p>{localError || authError}</p>
             {alreadyExistsError && (
@@ -181,9 +195,9 @@ export const SignupScreen: React.FC = () => {
                       ? { email: normalizedForLink, fromEmailCheck: true }
                       : undefined
                   }
-                  className="font-semibold underline"
+                  className="font-semibold underline text-ink-heading"
                 >
-                  Go to Log In →
+                  Go to Log in →
                 </Link>
               </p>
             )}
@@ -244,7 +258,7 @@ export const SignupScreen: React.FC = () => {
                   <span>Password strength</span>
                   <span className="font-semibold text-ink-heading">{strength.label}</span>
                 </div>
-                <div className="h-1.5 w-full bg-slate-100 rounded-full overflow-hidden flex gap-1">
+                <div className="h-1.5 w-full bg-app-border rounded-full overflow-hidden flex gap-1">
                   <div
                     className={`h-full transition-all duration-150 ${
                       strength.score >= 1 ? strength.color : 'bg-transparent'
@@ -267,44 +281,49 @@ export const SignupScreen: React.FC = () => {
 
           <p className="text-xs text-ink-muted leading-normal">
             By signing up, you agree to our{' '}
-            <Link to="/privacy" className="text-primary underline">
-              Privacy Notice
+            <Link to="/privacy" className="text-ink-heading underline">
+              Terms and Privacy Policy
             </Link>
             .
           </p>
 
           <Button type="submit" fullWidth size="lg" isLoading={isSubmitting}>
-            {isSubmitting ? 'Creating Account...' : 'Create Account'}
+            {isSubmitting ? 'Creating Account...' : 'Create account'}
           </Button>
         </form>
 
-        <SocialAuthButtons
-          dividerLabel="OR SIGN UP WITH"
-          onError={(msg) => setLocalError(msg)}
-        />
+        <SocialButtons onError={(msg) => setLocalError(msg)} showTerms={false} />
 
-        <div className="text-center pt-4 border-t border-app-border space-y-1.5">
-          <p className="text-sm text-ink-body">
-            Already have an account?{' '}
-            <Link
-              to="/login"
-              state={normalizedForLink ? { email: normalizedForLink } : undefined}
-              className="font-semibold text-primary hover:underline"
-            >
-              Log in
-            </Link>
+        {/* Visible Log in CTA */}
+        <div className="space-y-2.5 pt-2 border-t border-app-border">
+          <p className="text-center text-xs text-ink-muted">
+            Already have an account?
           </p>
-          <p className="text-xs text-ink-muted">
-            <Link
-              to="/auth"
-              state={normalizedForLink ? { email: normalizedForLink } : undefined}
-              className="hover:text-ink-heading underline transition-colors duration-150"
-            >
-              Use a different email
-            </Link>
-          </p>
+          <Button
+            type="button"
+            variant="outline"
+            fullWidth
+            size="md"
+            onClick={() =>
+              navigate('/login', {
+                state: normalizedForLink ? { email: normalizedForLink } : undefined,
+              })
+            }
+          >
+            Log in
+          </Button>
         </div>
+
+        <p className="text-center text-xs text-ink-muted">
+          <Link
+            to="/auth"
+            state={normalizedForLink ? { email: normalizedForLink } : undefined}
+            className="underline text-ink-heading"
+          >
+            Use a different email
+          </Link>
+        </p>
       </div>
-    </AuthSplitLayout>
+    </AuthLayout>
   );
 };

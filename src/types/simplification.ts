@@ -1,4 +1,4 @@
-export type ReadingLevel = 'Simple' | 'Detailed' | 'Beginner';
+export type ReadingLevel = 'Simple' | 'Standard' | 'Detailed' | 'Beginner';
 
 export interface ImportantDetail {
   label: string;

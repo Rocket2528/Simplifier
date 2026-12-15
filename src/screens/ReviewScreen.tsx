@@ -72,27 +72,27 @@ export const ReviewScreen: React.FC = () => {
 
   return (
     <AppShell>
-      <div className="max-w-[760px] mx-auto space-y-6">
+      <div className="max-w-[780px] mx-auto space-y-6">
         <button
           type="button"
           onClick={() => navigate('/workspace')}
-          className="inline-flex items-center gap-1.5 text-sm font-medium text-ink-body hover:text-ink-heading transition-colors duration-150"
+          className="inline-flex items-center gap-1.5 text-sm font-medium text-ink-heading hover:underline"
         >
           <ArrowLeft size={16} />
           <span>Back to Workspace</span>
         </button>
 
-        <div className="bg-app-card border border-app-border rounded-xl p-6 sm:p-8 space-y-6">
+        <div className="bg-app-card border-[1.5px] border-app-border rounded-xl p-6 sm:p-8 space-y-6">
           <div className="space-y-2">
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-primary-tint text-primary text-xs font-semibold">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-brand-yellow text-brand-ink text-xs font-semibold">
               <SlidersHorizontal size={13} />
               <span>Character Limit Check</span>
             </span>
 
-            <h1 className="text-[28px] sm:text-[32px] font-bold text-ink-heading tracking-tight">
+            <h1 className="font-serif text-[32px] sm:text-[38px] text-ink-heading tracking-tight">
               Trim text to continue
             </h1>
-            <p className="text-base text-ink-body leading-relaxed">
+            <p className="text-base text-ink-muted leading-relaxed">
               Your input exceeds the {MAX_CHAR_LIMIT.toLocaleString()}-character limit by{' '}
               <strong className="text-ink-heading font-semibold">
                 {excessChars.toLocaleString()} characters
@@ -101,7 +101,7 @@ export const ReviewScreen: React.FC = () => {
             </p>
           </div>
 
-          <div className="border border-app-border rounded-xl overflow-hidden">
+          <div className="border-[1.5px] border-app-border rounded-xl overflow-hidden">
             <div className="flex items-center justify-between px-4 py-3 border-b border-app-border bg-app-bg">
               <div className="flex items-center gap-2 text-xs font-medium text-ink-heading">
                 <FileText size={15} className="text-ink-muted" />
@@ -113,14 +113,14 @@ export const ReviewScreen: React.FC = () => {
             </div>
 
             <div className="p-4 max-h-[340px] overflow-y-auto space-y-3 text-sm leading-relaxed">
-              <div className="text-ink-body whitespace-pre-wrap">
+              <div className="text-ink-heading whitespace-pre-wrap">
                 {validPortion.length > 500
                   ? validPortion.slice(0, 320) + '\n\n...\n\n' + validPortion.slice(-180)
                   : validPortion}
               </div>
 
               {excessChars > 0 && (
-                <div className="bg-red-50 border border-status-error/30 rounded-lg p-3.5 space-y-1.5">
+                <div className="border-[1.5px] border-status-error bg-app-bg rounded-lg p-3.5 space-y-1.5">
                   <div className="flex items-center justify-between text-xs font-semibold text-status-error">
                     <span>Excess Text ({excessChars} chars)</span>
                     <button
@@ -142,7 +142,7 @@ export const ReviewScreen: React.FC = () => {
 
             <div className="flex items-center justify-between px-4 py-2.5 border-t border-app-border bg-app-bg text-xs text-ink-muted">
               <div className="flex items-center gap-1.5">
-                <CheckCircle2 size={14} className="text-primary" />
+                <CheckCircle2 size={14} className="text-ink-heading" />
                 <span>Draft preserved</span>
               </div>
               <span className="font-semibold text-ink-heading">{percentage}% of maximum</span>
@@ -164,7 +164,7 @@ export const ReviewScreen: React.FC = () => {
               <button
                 type="button"
                 onClick={handleEditManually}
-                className="text-ink-body hover:text-ink-heading font-medium transition-colors duration-150"
+                className="text-ink-heading underline font-medium"
               >
                 Edit manually
               </button>
@@ -172,7 +172,7 @@ export const ReviewScreen: React.FC = () => {
               <button
                 type="button"
                 onClick={handleClearDraft}
-                className="text-ink-body hover:text-status-error font-medium transition-colors duration-150"
+                className="text-status-error underline font-medium"
               >
                 Clear draft
               </button>

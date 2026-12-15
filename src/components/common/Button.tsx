@@ -22,25 +22,20 @@ export const Button: React.FC<ButtonProps> = ({
   ...props
 }) => {
   const baseStyles =
-    'inline-flex items-center justify-center font-medium transition-colors duration-150 rounded-lg select-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-50';
+    'inline-flex items-center justify-center font-semibold transition-all duration-150 rounded-lg select-none disabled:cursor-not-allowed disabled:opacity-55 hover:-translate-y-px disabled:hover:translate-y-0 motion-reduce:transition-none motion-reduce:hover:translate-y-0';
 
   const sizeStyles = {
     sm: 'text-xs px-3.5 h-9 gap-1.5',
     md: 'text-sm px-4 h-11 gap-2',
-    lg: 'text-sm px-5 h-11 gap-2 font-semibold',
+    lg: 'text-sm px-5 h-12 gap-2',
   };
 
   const variantStyles = {
-    primary:
-      'bg-primary text-white hover:bg-primary-hover focus-visible:outline-primary',
-    secondary:
-      'bg-app-bg text-ink-heading border border-app-border hover:bg-slate-100 focus-visible:outline-primary',
-    outline:
-      'border border-app-border bg-app-card text-ink-heading hover:bg-app-bg focus-visible:outline-primary',
-    ghost:
-      'bg-transparent text-ink-body hover:bg-slate-100 hover:text-ink-heading focus-visible:outline-primary',
-    danger:
-      'bg-status-error text-white hover:opacity-90 focus-visible:outline-status-error',
+    primary: 'bg-action-bg text-action-text',
+    secondary: 'bg-app-card text-ink-heading border-[1.5px] border-app-border hover:bg-brand-pale',
+    outline: 'border-[1.5px] border-app-border bg-app-card text-ink-heading hover:border-brand-ink',
+    ghost: 'bg-transparent text-ink-heading hover:bg-brand-yellow',
+    danger: 'bg-status-error text-white hover:opacity-90',
   };
 
   const widthStyle = fullWidth ? 'w-full' : '';

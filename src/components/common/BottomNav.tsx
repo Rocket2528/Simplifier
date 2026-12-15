@@ -14,36 +14,36 @@ export const BottomNav: React.FC<BottomNavProps> = ({
   sessionCount = 0,
 }) => {
   return (
-    <nav className="fixed bottom-0 left-0 right-0 z-20 w-full bg-white/95 backdrop-blur-md border-t border-slate-200/80 px-6 py-2">
+    <nav className="fixed bottom-0 left-0 right-0 z-20 w-full bg-app-card border-t border-app-border px-6 py-2">
       <div className="flex items-center justify-around">
         <button
           type="button"
           onClick={() => onTabChange('simplify')}
-          className={`flex items-center gap-2 px-5 py-2 rounded-full text-xs font-semibold transition-all ${
+          className={`flex items-center gap-2 px-5 py-2 rounded-full text-xs font-semibold transition-colors duration-150 ${
             activeTab === 'simplify'
-              ? 'text-primary-600 bg-primary-50'
-              : 'text-slate-500 hover:text-slate-800'
+              ? 'bg-brand-yellow text-brand-ink'
+              : 'text-ink-muted hover:text-ink-heading'
           }`}
           aria-label="Simplify tab"
         >
-          <Sparkles size={18} className={activeTab === 'simplify' ? 'text-primary-600' : 'text-slate-400'} />
+          <Sparkles size={18} />
           <span>Simplify</span>
         </button>
 
         <button
           type="button"
           onClick={() => onTabChange('sessions')}
-          className={`flex items-center gap-2 px-5 py-2 rounded-full text-xs font-semibold transition-all relative ${
+          className={`flex items-center gap-2 px-5 py-2 rounded-full text-xs font-semibold transition-colors duration-150 relative ${
             activeTab === 'sessions'
-              ? 'text-primary-600 bg-primary-50'
-              : 'text-slate-500 hover:text-slate-800'
+              ? 'bg-brand-yellow text-brand-ink'
+              : 'text-ink-muted hover:text-ink-heading'
           }`}
           aria-label="Sessions tab"
         >
-          <FolderArchive size={18} className={activeTab === 'sessions' ? 'text-primary-600' : 'text-slate-400'} />
+          <FolderArchive size={18} />
           <span>Sessions</span>
           {sessionCount > 0 && (
-            <span className="ml-0.5 px-1.5 py-0.2 bg-slate-200 text-slate-700 text-[10px] font-bold rounded-full">
+            <span className="ml-0.5 px-1.5 py-0.5 bg-app-bg border border-app-border text-ink-heading text-[10px] font-bold rounded-full">
               {sessionCount}
             </span>
           )}

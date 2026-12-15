@@ -11,39 +11,39 @@ export const PrivacyScreen: React.FC = () => {
   const getIcon = (iconName: string) => {
     switch (iconName) {
       case 'clock':
-        return <Clock size={20} className="text-primary" />;
+        return <Clock size={18} className="text-brand-ink" />;
       case 'lock':
-        return <Lock size={20} className="text-primary" />;
+        return <Lock size={18} className="text-brand-ink" />;
       case 'shield':
-        return <ShieldCheck size={20} className="text-primary" />;
+        return <ShieldCheck size={18} className="text-brand-ink" />;
       case 'cloud':
-        return <Cloud size={20} className="text-primary" />;
+        return <Cloud size={18} className="text-brand-ink" />;
       default:
-        return <Shield size={20} className="text-primary" />;
+        return <Shield size={18} className="text-brand-ink" />;
     }
   };
 
   return (
     <AppShell>
-      <div className="max-w-[760px] mx-auto space-y-6">
+      <div className="max-w-[780px] mx-auto space-y-6">
         <button
           type="button"
           onClick={() => navigate(-1)}
-          className="inline-flex items-center gap-1.5 text-sm font-medium text-ink-body hover:text-ink-heading transition-colors duration-150"
+          className="inline-flex items-center gap-1.5 text-sm font-medium text-ink-heading hover:underline"
         >
           <ArrowLeft size={16} />
           <span>Back</span>
         </button>
 
-        <div className="bg-app-card border border-app-border rounded-xl p-6 sm:p-8 space-y-8">
+        <div className="bg-app-card border-[1.5px] border-app-border rounded-xl p-6 sm:p-8 space-y-8">
           <div className="space-y-3">
-            <div className="w-11 h-11 rounded-lg bg-primary-tint text-primary flex items-center justify-center">
+            <div className="w-11 h-11 rounded-xl bg-brand-yellow text-brand-ink border border-brand-ink flex items-center justify-center">
               <Shield size={22} />
             </div>
-            <h1 className="text-[28px] sm:text-[32px] font-bold text-ink-heading tracking-tight">
+            <h1 className="font-serif text-[32px] sm:text-[40px] text-ink-heading tracking-tight">
               Privacy &amp; Data Protection
             </h1>
-            <p className="text-base text-ink-body leading-relaxed">
+            <p className="text-base text-ink-muted leading-relaxed">
               Simplifier is built to protect your documents with strict zero-retention defaults for AI processing and row-level security for your saved history.
             </p>
           </div>
@@ -51,14 +51,14 @@ export const PrivacyScreen: React.FC = () => {
           <div className="divide-y divide-app-border">
             {PRIVACY_CLAIMS.map((claim) => (
               <div key={claim.id} className="py-5 first:pt-0 last:pb-0 flex gap-4 items-start">
-                <div className="w-10 h-10 rounded-lg bg-primary-tint flex items-center justify-center flex-shrink-0 mt-0.5">
+                <div className="w-10 h-10 rounded-lg bg-brand-yellow border border-brand-ink flex items-center justify-center flex-shrink-0 mt-0.5">
                   {getIcon(claim.icon)}
                 </div>
                 <div className="space-y-1">
                   <h2 className="text-base font-semibold text-ink-heading">
                     {claim.title}
                   </h2>
-                  <p className="text-sm text-ink-body leading-relaxed">
+                  <p className="text-sm text-ink-muted leading-relaxed">
                     {claim.description}
                   </p>
                   <p className="text-xs text-ink-muted font-mono leading-relaxed">

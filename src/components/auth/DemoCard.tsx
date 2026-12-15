@@ -20,12 +20,12 @@ export const DemoCard: React.FC = () => {
     <div className="auth-demo-wrap py-2">
       {/* Tilted Cream Before Card */}
       <div className="auth-before-card p-5 max-w-[420px]">
-        <div className="text-[10px] font-semibold tracking-[0.12em] uppercase text-[var(--auth-muted)] mb-2">
+        <div className="text-[10px] font-semibold tracking-[0.12em] uppercase text-[var(--muted)] mb-2">
           BEFORE
         </div>
-        <p className="text-[13px] leading-relaxed text-[var(--auth-ink)]">
+        <p className="text-[13px] leading-relaxed text-[var(--brand-ink)]">
           The Lessee shall remit quarterly maintenance assessments{' '}
-          <mark className="bg-[var(--auth-yellow)] text-[var(--auth-ink)] px-1 py-0.5 rounded font-medium">
+          <mark className="bg-[var(--brand-yellow)] text-[var(--brand-ink)] px-1 py-0.5 rounded font-medium">
             within 14 calendar days
           </mark>{' '}
           of written notice prior to cure-period expiration on March 31, 2026.
@@ -34,10 +34,10 @@ export const DemoCard: React.FC = () => {
 
       {/* Overlapping Black After Card */}
       <div className="auth-after-card p-5 max-w-[420px]">
-        <div className="text-[10px] font-semibold tracking-[0.12em] uppercase text-[var(--auth-after-muted)] mb-2">
+        <div className="text-[10px] font-semibold tracking-[0.12em] uppercase text-[var(--after-muted)] mb-2">
           AFTER · {level.toUpperCase()}
         </div>
-        <p className="text-[14px] font-medium leading-relaxed text-[var(--auth-after-text)] mb-4">
+        <p className="text-[14px] font-medium leading-relaxed text-[var(--after-text)] mb-4">
           {DEMO_SIMPLIFICATIONS[level]}
         </p>
 
@@ -52,8 +52,8 @@ export const DemoCard: React.FC = () => {
                 aria-pressed={active}
                 className={`auth-btn px-3.5 py-1.5 text-xs font-medium rounded-full cursor-pointer ${
                   active
-                    ? 'bg-[var(--auth-yellow)] text-[var(--auth-ink)] font-semibold'
-                    : 'border border-[var(--auth-after-border)] text-[var(--auth-after-text)] bg-transparent'
+                    ? 'bg-[var(--brand-yellow)] text-[var(--brand-ink)] font-semibold'
+                    : 'border border-[var(--after-border)] text-[var(--after-text)] bg-transparent'
                 }`}
               >
                 {option}

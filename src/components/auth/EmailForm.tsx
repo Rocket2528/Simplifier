@@ -23,7 +23,7 @@ export const EmailForm: React.FC<EmailFormProps> = ({
       <div className="space-y-1.5">
         <label
           htmlFor={inputId}
-          className="block text-xs font-medium text-[var(--auth-text)]"
+          className="block text-xs font-semibold text-[var(--text)]"
         >
           Email address
         </label>
@@ -46,7 +46,7 @@ export const EmailForm: React.FC<EmailFormProps> = ({
         <div
           id={errorId}
           aria-live="polite"
-          className="min-h-[18px] text-xs font-medium text-[var(--auth-error)]"
+          className="min-h-[18px] text-xs font-medium text-[var(--brand-error)]"
         >
           {errorMessage || ''}
         </div>
@@ -55,7 +55,7 @@ export const EmailForm: React.FC<EmailFormProps> = ({
       <button
         type="submit"
         disabled={isLoading}
-        className="auth-btn w-full h-12 px-4 text-sm font-semibold bg-[var(--auth-btn-bg)] text-[var(--auth-btn-text)] flex items-center justify-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer"
+        className="auth-btn w-full h-12 px-4 text-sm font-semibold bg-[var(--btn-bg)] text-[var(--btn-text)] flex items-center justify-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer"
       >
         {isLoading ? (
           <>

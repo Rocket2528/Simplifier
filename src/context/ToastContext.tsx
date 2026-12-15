@@ -57,7 +57,7 @@ export const ToastProvider: React.FC<{ children: React.ReactNode }> = ({ childre
             ) : toast.type === 'error' ? (
               <AlertCircle size={16} className="text-status-error flex-shrink-0" />
             ) : (
-              <Info size={16} className="text-primary flex-shrink-0" />
+              <Info size={16} className="text-ink-heading flex-shrink-0" />
             );
 
           return (

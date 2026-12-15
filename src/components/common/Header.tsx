@@ -1,6 +1,7 @@
 import React from 'react';
 import { ArrowLeft } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
+import { SimplifierLayersIcon } from '../auth/BrandPanel';
 
 export interface HeaderProps {
   title?: string;
@@ -28,13 +29,13 @@ export const Header: React.FC<HeaderProps> = ({
   };
 
   return (
-    <header className="sticky top-0 z-20 flex items-center justify-between px-4 py-3 bg-white/90 backdrop-blur-md border-b border-slate-100 min-h-[52px]">
+    <header className="sticky top-0 z-20 flex items-center justify-between px-4 py-3 bg-app-card border-b border-app-border min-h-[52px]">
       <div className="flex items-center gap-2 w-16">
         {showBack && (
           <button
             type="button"
             onClick={handleBack}
-            className="p-1.5 -ml-1.5 text-slate-600 hover:text-slate-900 hover:bg-slate-100 rounded-full transition-colors focus-visible:outline-primary-600"
+            className="p-1.5 -ml-1.5 text-ink-heading hover:bg-brand-pale rounded-lg transition-colors duration-150"
             aria-label="Go back"
           >
             <ArrowLeft size={20} />
@@ -42,13 +43,16 @@ export const Header: React.FC<HeaderProps> = ({
         )}
       </div>
 
-      <div className="flex-1 text-center">
+      <div className="flex-1 flex justify-center">
         {brand ? (
-          <span className="text-xs font-bold tracking-widest text-primary-600 uppercase">
-            SIMPLIFIER
+          <span className="inline-flex items-center gap-2 text-sm font-semibold text-ink-heading">
+            <span className="w-6 h-6 rounded-lg bg-[var(--brand-ink)] text-[var(--brand-yellow)] flex items-center justify-center">
+              <SimplifierLayersIcon className="w-3.5 h-3.5" />
+            </span>
+            <span>Simplifier</span>
           </span>
         ) : title ? (
-          <h1 className="text-xs font-bold tracking-wider text-slate-600 uppercase">
+          <h1 className="text-xs font-semibold tracking-wider text-ink-muted uppercase">
             {title}
           </h1>
         ) : null}

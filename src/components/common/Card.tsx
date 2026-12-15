@@ -11,15 +11,15 @@ export const Card: React.FC<CardProps> = ({
   ...props
 }) => {
   const variantStyles = {
-    default: 'bg-app-card border border-app-border shadow-sm',
+    default: 'bg-app-card border-[1.5px] border-app-border',
     subtle: 'bg-app-bg border border-app-border',
-    excess: 'bg-red-50 border border-status-error/30',
-    highlight: 'bg-primary-tint border border-primary/20',
+    excess: 'bg-app-card border-[1.5px] border-status-error',
+    highlight: 'bg-brand-pale border border-app-border',
   };
 
   return (
     <div
-      className={`rounded-2xl p-4 transition-all ${variantStyles[variant]} ${className}`}
+      className={`rounded-xl p-4 transition-colors duration-150 ${variantStyles[variant]} ${className}`}
       {...props}
     >
       {children}

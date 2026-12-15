@@ -1,163 +1,150 @@
 import React, { useState } from 'react';
+import { Link } from 'react-router-dom';
+import { AppShell } from './components/common/AppShell';
 import { Button } from './components/common/Button';
 import { Input } from './components/common/Input';
-import { Card } from './components/common/Card';
 import { Chip } from './components/common/Chip';
-import { Header } from './components/common/Header';
-import { BottomNav } from './components/common/BottomNav';
+import { Card } from './components/common/Card';
 import { AppTab } from './types/simplification';
-import { Sparkles, ArrowRight, Scale, Stethoscope, Landmark, ShieldAlert } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { Scale, Stethoscope, Landmark, AlertCircle, ArrowRight } from 'lucide-react';
 
 export const DesignSystemGallery: React.FC = () => {
   const [activeTab, setActiveTab] = useState<AppTab>('simplify');
   const [password, setPassword] = useState('');
 
   return (
-    <div className="min-h-screen bg-slate-100 flex justify-center py-6 px-4">
-      <div className="w-full bg-white rounded-3xl shadow-xl overflow-hidden border border-slate-200 flex flex-col min-h-screen relative pb-20">
-        <Header
-          brand
-          showBack
-          rightAction={
-            <Link
-              to="/"
-              className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-primary-50 text-primary-600 border border-primary-100"
-            >
-              App
-            </Link>
-          }
-        />
-
-        <div className="p-5 flex-1 space-y-6 overflow-y-auto">
+    <AppShell>
+      <div className="max-w-[780px] mx-auto space-y-8">
+        <div className="flex items-center justify-between">
           <div>
-            <div className="flex items-center gap-1.5 text-primary-600 font-semibold text-xs mb-1">
-              <span className="w-1.5 h-1.5 rounded-full bg-primary-600"></span>
-              <span>Design System Foundations</span>
-            </div>
-            <h1 className="text-2xl font-bold text-slate-900 tracking-tight">
-              Simplifier Tokens & UI
+            <span className="inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1 rounded-full bg-brand-yellow text-brand-ink mb-2">
+              Design System
+            </span>
+            <h1 className="font-serif text-[34px] text-ink-heading">
+              Simplifier UI Tokens
             </h1>
-            <p className="text-xs text-slate-500 mt-1">
-              Pixel-accurate design tokens, typography, radii, and core primitives matching Figma frames.
-            </p>
           </div>
+          <Link to="/" className="text-sm font-semibold underline text-ink-heading">
+            Open App
+          </Link>
+        </div>
 
-          <section className="space-y-3">
-            <h2 className="text-xs font-bold uppercase tracking-wider text-slate-400">
-              Pill Buttons
-            </h2>
-            <div className="space-y-2">
-              <Button fullWidth size="lg" leftIcon={<Sparkles size={18} />}>
-                Simplify Text (Active)
-              </Button>
-              <Button fullWidth size="md" variant="primary" disabled>
-                Simplify Text (Disabled)
-              </Button>
-              <div className="grid grid-cols-2 gap-2">
-                <Button variant="outline" size="md">
-                  Edit manually
-                </Button>
-                <Button variant="secondary" size="md">
-                  Clear draft
-                </Button>
-              </div>
-            </div>
-          </section>
+        <section className="space-y-3">
+          <h2 className="text-xs font-semibold uppercase tracking-wider text-ink-muted">
+            Buttons
+          </h2>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <Button fullWidth size="lg">
+              Primary Action
+            </Button>
+            <Button fullWidth size="md" variant="outline">
+              Secondary Outline
+            </Button>
+            <Button fullWidth size="md" variant="primary" isLoading>
+              Loading
+            </Button>
+            <Button fullWidth size="md" variant="primary" disabled>
+              Disabled
+            </Button>
+          </div>
+        </section>
 
-          <section className="space-y-3">
-            <h2 className="text-xs font-bold uppercase tracking-wider text-slate-400">
-              Rounded Inputs with Password Toggle
-            </h2>
+        <section className="space-y-3">
+          <h2 className="text-xs font-semibold uppercase tracking-wider text-ink-muted">
+            Inputs
+          </h2>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <Input
-              label="Work or Personal Email"
-              placeholder="jane@example.com"
+              label="Email address"
+              placeholder="name@example.com"
               type="email"
             />
             <Input
               label="Password"
-              placeholder="Create a strong password"
+              placeholder="••••••••"
               type="password"
               showPasswordToggle
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              helperText="Minimum 8 characters with numbers and symbols"
             />
-          </section>
+          </div>
+        </section>
 
-          <section className="space-y-3">
-            <h2 className="text-xs font-bold uppercase tracking-wider text-slate-400">
-              Cards & Example Chips
-            </h2>
-            <div className="flex flex-wrap gap-2">
-              <Chip icon={<Scale size={14} className="text-primary-600" />}>
-                Legal Notice
-              </Chip>
-              <Chip icon={<Stethoscope size={14} className="text-emerald-600" />}>
-                Medical Lab
-              </Chip>
-              <Chip icon={<Landmark size={14} className="text-amber-600" />}>
-                Banking Terms
-              </Chip>
-              <Chip variant="badge">
-                Character Bound Adjustment
-              </Chip>
+        <section className="space-y-3">
+          <h2 className="text-xs font-semibold uppercase tracking-wider text-ink-muted">
+            Example Chips &amp; Tabs
+          </h2>
+          <div className="flex flex-wrap gap-2">
+            <Chip icon={<Scale size={14} />}>Legal Notice</Chip>
+            <Chip icon={<Stethoscope size={14} />}>Medical Lab</Chip>
+            <Chip icon={<Landmark size={14} />} variant="active">
+              Banking Terms
+            </Chip>
+          </div>
+
+          <div className="inline-flex rounded-full border-[1.5px] border-app-border bg-app-card p-1 gap-1">
+            <button
+              type="button"
+              onClick={() => setActiveTab('simplify')}
+              className={`px-4 py-1.5 rounded-full text-xs font-semibold ${
+                activeTab === 'simplify'
+                  ? 'bg-brand-yellow text-brand-ink'
+                  : 'text-ink-muted'
+              }`}
+            >
+              Simplify
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab('sessions')}
+              className={`px-4 py-1.5 rounded-full text-xs font-semibold ${
+                activeTab === 'sessions'
+                  ? 'bg-brand-yellow text-brand-ink'
+                  : 'text-ink-muted'
+              }`}
+            >
+              Sessions
+            </button>
+          </div>
+        </section>
+
+        <section className="space-y-3">
+          <h2 className="text-xs font-semibold uppercase tracking-wider text-ink-muted">
+            Cards &amp; Error State
+          </h2>
+          <Card>
+            <p className="text-sm text-ink-heading">
+              Standard bordered card surface (`#FFFFFF` / `#1B1913`) with `14px` radius.
+            </p>
+          </Card>
+
+          <Card variant="excess">
+            <div className="flex items-center justify-between text-xs font-semibold text-status-error mb-1">
+              <span>Excess Text (620 chars)</span>
+              <span className="cursor-pointer underline">Copy</span>
             </div>
+            <p className="text-xs text-status-error leading-relaxed font-mono">
+              ...Furthermore, in instances of unverified sub-leasing, penalties apply...
+            </p>
+          </Card>
 
-            <Card variant="default">
-              <div className="flex items-center justify-between text-xs font-semibold text-slate-600 mb-2">
-                <span>Source Passage Card</span>
-                <span className="text-primary-600 cursor-pointer">Paste</span>
+          <div className="border-[1.5px] border-app-border rounded-xl p-4 bg-app-card flex items-center justify-between gap-3">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-lg bg-brand-pale text-status-error flex items-center justify-center">
+                <AlertCircle size={20} />
               </div>
-              <p className="text-xs text-slate-500 leading-relaxed">
-                Standard bordered card surface matching Figma input card.
-              </p>
-            </Card>
-
-            <Card variant="excess">
-              <div className="flex items-center justify-between text-xs font-semibold text-status-error mb-1">
-                <span>Excess Text (620 chars)</span>
-                <span className="cursor-pointer underline">Copy</span>
-              </div>
-              <p className="text-xs text-status-error/90 leading-relaxed font-mono">
-                ...Furthermore, in instances of unverified sub-leasing, penalties apply...
-              </p>
-            </Card>
-          </section>
-
-          {/* Phase 6: Loading & Error States Preview */}
-          <section className="space-y-3 pt-2 border-t border-slate-100">
-            <h2 className="text-xs font-bold uppercase tracking-wider text-slate-400">
-              Phase 6: Error Safeguard & Loading View
-            </h2>
-            <div className="border border-slate-200 rounded-2xl p-4 bg-white">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-red-50 text-red-600 flex items-center justify-center">
-                  <ShieldAlert size={20} />
-                </div>
-                <div>
-                  <h3 className="text-xs font-bold text-slate-900">Factual Accuracy Safeguard</h3>
-                  <p className="text-[11px] text-slate-500">Omitted critical numbers/dates caught by regex audit</p>
-                </div>
+              <div>
+                <h3 className="text-sm font-bold text-ink-heading">Factual Check Failed</h3>
+                <p className="text-xs text-ink-muted">Critical figures omitted. Retry safely.</p>
               </div>
             </div>
-          </section>
-
-          <section className="pt-2 border-t border-slate-100">
-            <div className="flex items-center justify-between">
-              <Link to="/" className="text-xs font-semibold text-primary-600 flex items-center gap-1">
-                Go to Workspace <ArrowRight size={14} />
-              </Link>
-            </div>
-          </section>
-        </div>
-
-        <BottomNav
-          activeTab={activeTab}
-          onTabChange={setActiveTab}
-          sessionCount={1}
-        />
+            <Link to="/" className="text-xs font-semibold text-ink-heading underline inline-flex items-center gap-1">
+              <span>Back</span>
+              <ArrowRight size={13} />
+            </Link>
+          </div>
+        </section>
       </div>
-    </div>
+    </AppShell>
   );
 };
