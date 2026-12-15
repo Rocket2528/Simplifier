@@ -375,7 +375,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     if (isLiveSupabaseConfigured && supabase) {
       const { error } = await supabase.auth.resetPasswordForEmail(email, {
         redirectTo: new URL(
-          'reset-password',
+          '#/reset-password',
           new URL(import.meta.env.BASE_URL, window.location.origin)
         ).toString(),
       });

@@ -1,4 +1,4 @@
-import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
+import { HashRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { SimplifierProvider } from './context/SimplifierContext';
 import { ToastProvider } from './context/ToastContext';
@@ -37,7 +37,7 @@ function HomeRoute() {
 
 export function App() {
   return (
-    <Router basename={import.meta.env.BASE_URL}>
+    <Router>
       <ToastProvider>
         <AuthProvider>
           <SimplifierProvider>
