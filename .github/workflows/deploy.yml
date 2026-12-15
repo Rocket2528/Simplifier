@@ -40,6 +40,10 @@ jobs:
             echo "::error::Missing VITE_SUPABASE_URL or VITE_SUPABASE_ANON_KEY in GitHub Secrets/Variables."
             exit 1
           fi
+          if echo "$VITE_SUPABASE_URL" | grep -q "your-project" || echo "$VITE_SUPABASE_ANON_KEY" | grep -q "your-anon-key"; then
+            echo "::error::VITE_SUPABASE_URL or VITE_SUPABASE_ANON_KEY still contains placeholder values from .env.example. Replace them with your real Supabase Project URL and anon key."
+            exit 1
+          fi
 
       - name: Build site
         run: npm run build
